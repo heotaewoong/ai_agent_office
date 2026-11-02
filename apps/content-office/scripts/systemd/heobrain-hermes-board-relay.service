@@ -9,7 +9,7 @@ Type=simple
 User=owner
 Group=ubuntu
 Environment=HOME=/home/owner
-ExecStart=/usr/bin/python3 /home/owner/.hermes/office-relay/code/hermes-board-relay.py --config /home/owner/.hermes/office-relay/config.json
+ExecStart=/usr/bin/python3 -I /home/owner/.hermes/office-relay/code/hermes-board-relay.py --config /home/owner/.hermes/office-relay/config.json
 RuntimeDirectory=heobrain-hermes-board
 RuntimeDirectoryMode=0750
 RuntimeDirectoryPreserve=no
