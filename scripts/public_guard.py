@@ -187,6 +187,9 @@ def main(argv=None) -> int:
     mode.add_argument("--range")
     mode.add_argument("--all", action="store_true")
     args = parser.parse_args(argv)
+    for stream in (sys.stdout, sys.stderr):  # Windows(cp949)에서도 메시지가 깨지지 않게 UTF-8로 쓴다
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     denylist = load_denylist()
     report = Report()
     if args.staged:
