@@ -36,7 +36,7 @@ class GuardTest(unittest.TestCase):
 
     def guard(self, *args):
         return subprocess.run([sys.executable, str(GUARD), *args], cwd=self.root, env=self.env,
-                              capture_output=True, text=True)
+                              capture_output=True, encoding="utf-8", errors="replace")
 
     def stage(self, name, text):
         path = self.root / name
@@ -53,6 +53,7 @@ class GuardTest(unittest.TestCase):
         result = self.guard("--staged")
         self.assertEqual(result.returncode, 1)
         self.assertIn("docs/plan.md:1", result.stderr)
+        self.assertIn("공개 저장소 검사에서 막혔어요", result.stderr)  # Windows에서도 UTF-8로 읽힌다
         self.assertNotIn(TERM, (result.stdout + result.stderr).lower())
 
     def test_escaped_spellings_of_a_private_term_are_blocked(self):
@@ -99,7 +100,7 @@ class GuardTest(unittest.TestCase):
         message = self.root / "msg.txt"
         message.write_text("Add " + TERM + " notes\n", encoding="utf-8")
         self.assertEqual(self.guard("--message-file", str(message)).returncode, 1)
-        base = subprocess.run(["git", "rev-parse", "HEAD"], cwd=self.root, capture_output=True, text=True).stdout.strip()
+        base = subprocess.run(["git", "rev-parse", "HEAD"], cwd=self.root, capture_output=True, encoding="utf-8", errors="replace").stdout.strip()
         self.stage("e.md", TERM + "\n")
         self.git("commit", "-qm", "sneaky", "--no-verify")
         result = self.guard("--range", base + "..HEAD")
@@ -138,7 +139,7 @@ class HookTest(unittest.TestCase):
         self.dir.cleanup()
 
     def git(self, *args):
-        return subprocess.run(["git", *args], cwd=self.repo, env=self.env, capture_output=True, text=True)
+        return subprocess.run(["git", *args], cwd=self.repo, env=self.env, capture_output=True, encoding="utf-8", errors="replace")
 
     def test_commit_and_message_are_blocked(self):
         (self.repo / "b.md").write_text(TERM + "\n", encoding="utf-8")
