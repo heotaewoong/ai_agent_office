@@ -38,6 +38,18 @@
 | 오피스 월드 | 팀과 진행 중인 작업을 3D 공간에서 보여 주고, 공간 안에서 총괄 비서(Hermes 기반)에게 업무를 맡깁니다 |
 | 파이프라인 | 기획부터 출고까지의 흐름, 단계별 실제 비용, 운영 상태, 기술 결정 기록을 한 화면에서 봅니다 |
 
+## 화면
+
+아래는 예시 데이터로 띄운 화면이에요. 실제 원고와 운영 기록은 저장소에 없어요.
+
+| 내 결정 대기 | 파이프라인 |
+|---|---|
+| ![사람이 결정할 일만 모아 보여 주는 첫 화면](docs/images/console-home.png) | ![예산, 작업 시간, 작업자 상태와 공정 지도](docs/images/console-pipeline.png) |
+| **기술 결정 기록** | **3D 오피스 월드** |
+| ![기능을 넣을지 말지 판단한 기록](docs/images/console-decisions.png) | ![네 팀과 총괄실이 있는 3D 본사](docs/images/office-world.jpg) |
+
+3D 오피스는 빌드 없이 열려요. `sites/office-world`에서 정적 서버를 띄우고 `orbit/index.html?preview=1`을 열면 앱 없이 예시 데이터로 움직입니다.
+
 ## 콘텐츠가 흐르는 길
 
 ```mermaid
@@ -134,9 +146,9 @@ npm ci
 npm run typecheck && npm test
 npm run build
 
-# 3D 오피스 월드(정적 페이지)
+# 3D 오피스 월드(정적 페이지, 앱 없이 미리보기)
 cd ../../../sites/office-world
-python3 -m http.server 8080   # http://127.0.0.1:8080/orbit/
+python3 -m http.server 8080   # http://127.0.0.1:8080/orbit/index.html?preview=1
 ```
 
 API 키가 없어도 시험은 모두 돕니다. 실제 실행(`apps/content-office/scripts/start-local.sh`)과 환경 변수는 [앱 안내](apps/content-office/README.md)에 있습니다.
