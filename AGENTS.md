@@ -21,7 +21,7 @@
 
 막는 장치는 세 겹이다.
 
-1. 로컬 훅: 저장소를 받은 컴퓨터마다 한 번 `sh scripts/install-hooks.sh`(Windows는 `scripts/install-hooks.ps1`)를 실행한다. 커밋, 커밋 메시지, 푸시를 검사한다.
+1. 로컬 훅: 저장소를 받은 컴퓨터마다 한 번 `sh scripts/install-hooks.sh`(Windows는 `scripts/install-hooks.ps1`, 작업 트리가 여러 개인 서버는 `--shared`)를 실행한다. 커밋, 커밋 메시지, 푸시를 검사한다.
 2. CI: `verify`의 첫 단계가 같은 검사를 돌린다. 걸리면 검증이 실패하고 자동 배포도 되지 않는다.
 3. 비공개 금지어 목록: 저장소 밖 `~/.config/heobrain/public-denylist.txt`와 GitHub Secret `PUBLIC_GUARD_DENYLIST`에만 둔다. 금지어를 저장소의 어떤 파일에도 적지 않는다.
 

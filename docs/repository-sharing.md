@@ -14,7 +14,7 @@
 
 ## 막는 장치
 
-1. **로컬 훅**: `sh scripts/install-hooks.sh`(Windows는 `scripts/install-hooks.ps1`)를 한 번 실행하면 `pre-commit`, `commit-msg`, `pre-push`가 `scripts/public_guard.py`를 돌린다.
+1. **로컬 훅**: `sh scripts/install-hooks.sh`(Windows는 `scripts/install-hooks.ps1`)를 한 번 실행하면 `pre-commit`, `commit-msg`, `pre-push`가 `scripts/public_guard.py`를 돌린다. 작업 트리가 여러 개인 서버는 `sh scripts/install-hooks.sh --shared`로 훅과 검사 사본을 저장소 밖에 두어 예전 기록의 트리에서도 같은 검사를 쓴다. 검사 스크립트를 찾지 못하면 통과시키지 않고 막는다.
 2. **CI**: `.github/workflows/verify.yml`의 첫 단계가 트리 전체를 검사한다. 걸리면 `verify`가 실패하고 자동 배포도 멈춘다.
 3. **비공개 금지어 목록**: 다른 사람·회사·강의 이름처럼 공개 파일에 적을 수 없는 낱말은 저장소 밖에만 둔다.
    - 로컬: `~/.config/heobrain/public-denylist.txt` (또는 `PUBLIC_GUARD_DENYLIST_FILE`)
