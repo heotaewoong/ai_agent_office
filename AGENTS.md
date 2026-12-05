@@ -3,10 +3,29 @@
 1. 작업을 시작하기 전에 `OFFICE_INDEX.md`를 읽는다. 최종 문서, 링크, 바꾸지 않는 결정, 공개 금지 자료가 정리돼 있다.
 2. 최종 문서를 새로 만들거나 바꾸면 같은 작업 안에서 `OFFICE_INDEX.md`의 표와 "마지막 갱신" 날짜를 고친다.
 3. 승인 단계는 ⓪ 기획 선택 · ① 원고 · ② 출고 · ③ 회차(뉴스레터·홍보 발송)다. 의미를 바꾸지 않고, 에이전트가 승인을 만들지 않는다.
-4. `database/learning-private/`, `database/courses/`, 파일명에 `PRIVATE`가 있는 자료는 공개 산출물에 넣지 않는다.
+4. `database/` 아래의 개인·강의 자료와 파일명에 `PRIVATE`가 있는 자료는 공개 산출물에 넣지 않는다. 자세한 규칙은 아래 "공개 저장소 규칙"이다.
 5. 앱 작업은 `apps/content-office/README.md`를 따른다. 백엔드 테스트: `cd apps/content-office/backend && .venv/bin/python -m pytest -q`. 화면: `cd apps/content-office/frontend && npm run typecheck && npm test`.
 6. 설계서·구현 계획은 Superpowers 형식으로 `docs/superpowers/specs/`, `docs/superpowers/plans/`에 둔다.
 
+
+## 공개 저장소 규칙 — 2026-12-05 사용자 지시
+
+이 저장소는 누구나 보는 포트폴리오다. 아래는 커밋하지 않는다.
+
+- 강의·전자책·유료 회원 자료와 그 목차, 강사·교육 브랜드 이름
+- 다른 사람이나 회사의 콘텐츠, 프로젝트 분석, 기능 대조표, 벤치마킹 원문, 크리에이터 실명과 계정
+- 운영자 전용 목록(구독 블로그, 벤치마킹 크리에이터, 관측 원문)과 작업 도면. 이것들은 서버의 `$OFFICE_STATE_DIR/private-config/`, `$OFFICE_STATE_DIR/private-assets/`에서 읽는다
+- 비밀값, 서버 주소가 드러나는 호스트 이름, 본인만 여는 사이트 주소, 개인 경로
+
+외부 자료에서 아이디어를 배웠다면 코드와 문서에 출처 이름을 남기지 말고 우리 기능만 설명한다. 단, 실제로 가져온 코드·폰트·음원처럼 라이선스가 표기를 요구하는 것은 라이선스 파일과 고지를 그대로 둔다(예: `office/WRITING_STYLE_LICENSE.txt`, `sites/office-world/vendor/`, 음원 크레딧).
+
+막는 장치는 세 겹이다.
+
+1. 로컬 훅: 저장소를 받은 컴퓨터마다 한 번 `sh scripts/install-hooks.sh`(Windows는 `scripts/install-hooks.ps1`)를 실행한다. 커밋, 커밋 메시지, 푸시를 검사한다.
+2. CI: `verify`의 첫 단계가 같은 검사를 돌린다. 걸리면 검증이 실패하고 자동 배포도 되지 않는다.
+3. 비공개 금지어 목록: 저장소 밖 `~/.config/heobrain/public-denylist.txt`와 GitHub Secret `PUBLIC_GUARD_DENYLIST`에만 둔다. 금지어를 저장소의 어떤 파일에도 적지 않는다.
+
+검사에 걸리면 `--no-verify`로 우회하지 말고 내용을 고친다.
 
 ## 3D 오피스 지속 개선 — 2026-10-29 사용자 지시
 

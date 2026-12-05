@@ -2,6 +2,7 @@
 # 서버의 자동 배포 감시기(apps/content-office/scripts/auto_deploy.py)는 이 `verify` 체크를
 # 통과한 main 커밋만 배포하고, 배포 때 서버 안 테스트를 다시 돌리지 않는다.
 # 검사 목록은 scripts/deploy_ec2.py의 stage()와 같게 유지한다.
+# 첫 단계는 공개 저장소 검사라서, 비공개 자료가 섞인 커밋은 검증과 자동 배포를 모두 통과하지 못한다.
 name: verify
 
 on:
@@ -25,12 +26,21 @@ jobs:
       LANG: C.UTF-8
       NEXT_TELEMETRY_DISABLED: "1"
       NODE_OPTIONS: --max-old-space-size=3072
-      # 실제 API 키 없이 돈다. 비밀값을 쓰지 않는다.
+      # 실제 API 키 없이 돈다. 쓰는 비밀값은 공개 저장소 검사의 금지어 목록 하나뿐이다.
     defaults:
       run:
         working-directory: apps/content-office
     steps:
       - uses: actions/checkout@v4
+
+      - name: 공개 저장소 검사 (비공개 자료·비밀값·금지어)
+        # 금지어 목록은 저장소 밖(GitHub Secret)에만 있다. 로그에는 파일과 줄 번호만 찍힌다.
+        working-directory: .
+        env:
+          PUBLIC_GUARD_DENYLIST: ${{ secrets.PUBLIC_GUARD_DENYLIST }}
+        run: |
+          python3 scripts/public_guard.py --all
+          python3 -m unittest discover -s scripts/tests -p 'test_*.py'
 
       - name: 시스템 도구 (FFmpeg·나눔 폰트) — 서버와 같은 렌더링 조건
         run: |

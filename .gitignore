@@ -1,6 +1,6 @@
-# Dependencies, build products and local caches
-node_modules/
-.venv/
+# Dependencies, build products and local caches (also when they are symlinks)
+node_modules
+.venv
 venv/
 .next/
 .next.before-*/
@@ -101,3 +101,15 @@ storageState*.json
 /sites/*
 !/sites/heobrain-office-playbook-unified-20261027/
 !/sites/office-world/
+
+# Kept out of the public repository on purpose (see docs/repository-sharing.md).
+# Research notes, benchmark reports and course or creator material stay on the owner's machines.
+/research_notes/
+/reports/
+/apps/content-office/docs/reference-reuse.md
+# Operator-only data the app reads from the server's state folder instead of the repository.
+private-config/
+private-assets/
+/apps/content-office/backend/office/assets/pipeline-studio/
+/apps/content-office/backend/config/public-observation-originals.json
+/sites/office-world/orbit/coverage.json
