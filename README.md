@@ -9,7 +9,8 @@
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white)
 
-![HeoBrain Space City 컨셉 이미지: 콘텐츠, 마케팅, 데이터, 개발 팀이 중앙 총괄실을 둘러싼 우주 도시](sites/office-world/orbit/concept.png)
+![AWS EC2에서 실제로 돌고 있는 3D 오피스. 콘텐츠, 마케팅·상품, 데이터, 개발 네 팀이 가운데 총괄실을 둘러싸고 있고, 오른쪽에 그날 진행 중인 작업 22건과 막힌 작업 3건이 보인다](docs/images/live-office-world.jpg)
+<sub>실제 운영 화면이에요(2026년 12월 5일, AWS EC2). 오른쪽 숫자는 그날 서버에 있던 실제 작업 수예요.</sub>
 
 **English summary.** A human-in-the-loop content automation office for a one-person learning brand. AI agents research official sources, draft Korean articles through a LangGraph review loop, and produce blog posts, card news, PDFs and short videos. Four human approval gates (plan, draft, release, newsletter) sit between the agents and anything that costs money or leaves the server. FastAPI + SQLite backend, Next.js operator console, a 3D office world for live status, and CI-gated auto-deploy to AWS EC2.
 
@@ -40,13 +41,15 @@
 
 ## 화면
 
-아래는 예시 데이터로 띄운 화면이에요. 실제 원고와 운영 기록은 저장소에 없어요.
+**실제 운영 화면.** AWS EC2에서 돌고 있는 오피스를 2026년 12월 5일에 그대로 찍었어요. 운영 화면은 개인 VPN(Tailscale) 안에서만 열리게 해 두어서 주소는 싣지 않았어요.
 
-| 내 결정 대기 | 파이프라인 |
+![원고 검토 8건, 출고 검토 4건, 뉴스레터 초안 2건이 쌓여 있는 실제 첫 화면. 사람이 결정할 일만 모아 보여 준다](docs/images/live-console-home.jpg)
+
+**예시 데이터 화면.** 공정 지도와 판단 기록은 시험용 데이터로 띄웠어요.
+
+| 파이프라인 | 기술 결정 기록 |
 |---|---|
-| ![사람이 결정할 일만 모아 보여 주는 첫 화면](docs/images/console-home.png) | ![예산, 작업 시간, 작업자 상태와 공정 지도](docs/images/console-pipeline.png) |
-| **기술 결정 기록** | **3D 오피스 월드** |
-| ![기능을 넣을지 말지 판단한 기록](docs/images/console-decisions.png) | ![네 팀과 총괄실이 있는 3D 본사](docs/images/office-world.jpg) |
+| ![예산, 작업 시간, 작업자 상태와 공정 지도](docs/images/console-pipeline.png) | ![기능을 넣을지 말지 판단한 기록](docs/images/console-decisions.png) |
 
 3D 오피스는 빌드 없이 열려요. `sites/office-world`에서 정적 서버를 띄우고 `orbit/index.html?preview=1`을 열면 앱 없이 예시 데이터로 움직입니다.
 
