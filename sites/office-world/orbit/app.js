@@ -2,8 +2,10 @@ import {createSpaceCity} from './scene.js';
 import {createWorkspacePanels} from './panels.js';
 import {createKnowledgeLab} from './lab.js';
 import {createOperationsLab} from './ops.js';
-import {createOperationalPanel} from './operational.js';
+import {createOperationalPanel,createPreviewFetcher} from './operational.js';
 import {createOfficeBridge} from './bridge.js';
+// ?preview=1: a static host without the app. Read routes answer with labelled sample data.
+const preview=new URLSearchParams(location.search).has('preview');
 
 const $=s=>document.querySelector(s);
 const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -27,7 +29,7 @@ function updateOperationalSummary(next){
  const count=value=>Number.isInteger(value)&&value>=0?String(value):'—';
  $('#job-count').textContent=count(next.jobCount);$('#blocked-count').textContent=count(next.blockedCount);$('#approval-count').textContent=count(next.approvalCount);
  const states={loading:'운영 조회 중',ready:'운영 응답 확인',stale:'이전 응답 · 갱신 실패',error:'운영 조회 실패'};
- const status=states[next.state]||states.error;
+ const status=preview&&next.state==='ready'?'공개 미리보기 · 예시 데이터':states[next.state]||states.error;
  $('#connection-status').textContent=status;$('#connection-status').dataset.state=next.state;
  $('#snapshot-note').textContent=[status,next.fetchedAt?formatTime(next.fetchedAt):'아직 현재 수치를 확인하지 못했습니다.',next.message].filter(Boolean).join(' · ');
  $('#snapshot-metrics').setAttribute('aria-busy',String(next.state==='loading'));
@@ -82,7 +84,7 @@ async function init(){
  knowledge=createKnowledgeLab($('#knowledge-workspace'),{onToast:toast});
  operations=createOperationsLab($('#operations-workspace'),{data,onToast:toast,onWorld:()=>openDialog('map-dialog')});
  bridge=createOfficeBridge({onFocus:({itemId}={})=>{if(labels[itemId])selectTeam(itemId);},onRefresh:()=>operational?.refresh(),onObservation:()=>toast('기존 비서의 처리 상태가 갱신됐습니다. 결과와 승인 여부는 해당 기록에서 확인하세요.'),onReportAction:()=>scene?.setPaused?.(true),onToast:toast});
- operational=createOperationalPanel($('#operational-workspace'),{onNavigate:(view,itemId)=>view==='maps'?openDialog('map-dialog'):bridge.open(view,itemId),onAssistant:profile=>bridge.openAssistant(profile||'lumi'),onToast:toast,onSummary:updateOperationalSummary});
+ operational=createOperationalPanel($('#operational-workspace'),{onNavigate:(view,itemId)=>view==='maps'?openDialog('map-dialog'):bridge.open(view,itemId),onAssistant:profile=>bridge.openAssistant(profile||'lumi'),onToast:toast,onSummary:updateOperationalSummary,fetcher:preview?createPreviewFetcher():undefined});
  updateOperationalSummary({state:'loading'});
  document.querySelectorAll('[data-section]').forEach(b=>b.addEventListener('click',()=>openSection(b.dataset.section)));
  document.querySelectorAll('[data-focus]').forEach(b=>b.addEventListener('click',()=>handleFocus(b.dataset.focus)));

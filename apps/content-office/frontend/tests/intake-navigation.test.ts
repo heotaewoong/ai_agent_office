@@ -6,7 +6,9 @@ import ts from 'typescript';
 import {includeOpenedJobs} from '../lib/job-filters.ts';
 import {officeHref} from '../lib/navigation.ts';
 
-const source = ts.createSourceFile('office-shell.tsx', readFileSync(new URL('../app/office-shell.tsx', import.meta.url), 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+// The shell and the studio it renders are separate modules; the checked handlers live in both.
+const shellSource = ['../app/office-shell.tsx', '../app/studio.tsx'].map(file => readFileSync(new URL(file, import.meta.url), 'utf8')).join('\n');
+const source = ts.createSourceFile('office-shell.tsx', shellSource, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
 function findCode(predicate: (node: ts.Node) => boolean) {
   let found: ts.Node | undefined;
   function visit(node: ts.Node) { if (predicate(node)) found = node; ts.forEachChild(node, visit); }

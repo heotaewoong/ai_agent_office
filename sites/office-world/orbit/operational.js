@@ -63,6 +63,36 @@ function projectResource(key, value) {
   return { documents: numeric(value.summary.documents), results: value.results.map(row => ({ title: safeText(row.section, 200) || strings(row.heading_path).join(' / ') || '저장 문서', excerpt: safeText(row.excerpt, 2000), startLine: numeric(row.start_line), endLine: numeric(row.end_line), spacing: row.match_mode === 'spacing' })) };
 }
 
+/**
+ * Public preview (`?preview=1`): answers the same fixed read routes with clearly labelled sample
+ * data, so the page works on a static host without the app. Nothing leaves the page.
+ */
+export function createPreviewFetcher(now = () => new Date()) {
+  const minutesAgo = minutes => new Date(now().getTime() - minutes * 60_000).toISOString();
+  const samples = {
+    dashboard: () => ({
+      jobs: [
+        { id: 'preview-1', title: '[예시] 시험 D-30 복습 루틴 정리', state: 'source_review', updated_at: minutesAgo(12), output_kinds: ['blog', 'cards'] },
+        { id: 'preview-2', title: '[예시] 이번 주 AI 소식 카드뉴스', state: 'release_review', updated_at: minutesAgo(40), output_kinds: ['cards'] },
+        { id: 'preview-3', title: '[예시] 60초 영상 대본 다듬기', state: 'research_ready', updated_at: minutesAgo(95), output_kinds: ['video'] },
+        { id: 'preview-4', title: '[예시] 근거를 다시 찾아야 하는 원고', state: 'source_rejected', updated_at: minutesAgo(180), output_kinds: ['blog'] },
+      ],
+      tasks: [],
+      budget: { cap_krw: 10000, spent_krw: 1240, reserved_krw: 0, remaining_krw: 8760 },
+      window: { status: 'closed' },
+      worker: { state: 'stopped' },
+    }),
+    reports: () => ({ reports: [] }),
+    knowledge: () => ({ summary: { documents: 0 }, results: [] }),
+    channels: () => ({ channels: [] }),
+  };
+  const pathOf = url => new URL(url, 'https://preview.invalid').pathname;
+  return async url => {
+    const key = Object.keys(resources).find(name => pathOf(resources[name]) === pathOf(String(url)));
+    return new Response(JSON.stringify(key ? samples[key]() : {}), { status: key ? 200 : 404, headers: { 'Content-Type': 'application/json' } });
+  };
+}
+
 /** Fixed, read-only routes. No session creation, subscriptions, model calls, or mutation adapters. */
 export function createOperationalStore(fetcher = (...args) => globalThis.fetch(...args)) {
   const records = new Map();
@@ -102,8 +132,8 @@ export function createOperationalStore(fetcher = (...args) => globalThis.fetch(.
     destroy() { destroyed = true; this.cancel(); listeners.clear(); } };
 }
 
-export function createOperationalPanel(host, { onNavigate = () => {}, onAssistant = () => {}, onToast = () => {}, onSummary = () => {} } = {}) {
-  const store = createOperationalStore();
+export function createOperationalPanel(host, { onNavigate = () => {}, onAssistant = () => {}, onToast = () => {}, onSummary = () => {}, fetcher } = {}) {
+  const store = createOperationalStore(fetcher);
   let section = 'overview';
   let shown = false;
   let disposed = false;
