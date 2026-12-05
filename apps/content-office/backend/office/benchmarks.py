@@ -10,6 +10,7 @@ from .evidence import reference_url
 from .feeds import collect_feeds, normalize_url, parse_date, validate_public_url
 from .ideas import score_idea, with_edit_hash
 from .store import WorkflowError, canonical, digest, identifier, now
+from . import operator_config
 
 
 FIELDS = ['AI 활용', '업무 자동화', '공부법', '콘텐츠 제작', 'AI·기술', '자격증·시험·취업']
@@ -22,13 +23,16 @@ DOMAINS = {'youtube': ('youtube.com', 'youtu.be'), 'instagram': ('instagram.com'
            'threads': ('threads.net', 'threads.com'), 'x': ('x.com', 'twitter.com'),
            'linkedin': ('linkedin.com',), 'naver_blog': ('blog.naver.com',),
            'tistory': ('tistory.com',), 'tiktok': ('tiktok.com',)}
-DEFAULT = {'sources': [
-    {'id': 'sample-instagram', 'creator_id': 'sample-a', 'name': 'creator.sample', 'platform': 'instagram',
-     'url': 'https://www.instagram.com/creator.sample/', 'fields': ['AI 활용', '업무 자동화', '콘텐츠 제작']},
-    {'id': 'sample-youtube', 'creator_id': 'sample-b', 'name': '예시 채널', 'platform': 'youtube',
-     'url': 'https://www.youtube.com/@sample_channel', 'fields': ['AI 활용', '업무 자동화', '콘텐츠 제작'],
-     'channel_id': 'UCsampleChannelId00000AA'},
-]}
+# The public code ships no creator list. The operator's own list lives in
+# private-config/benchmark-sources.json on the server (see office/operator_config.py).
+DEFAULT = {'sources': []}
+
+
+def default_registry():
+    """The registry used until the operator saves one: the private list, or an empty board."""
+    value = operator_config.load(operator_config.BENCHMARK_SOURCES, {})
+    sources = value.get('sources')
+    return {'sources': sources} if isinstance(sources, list) else json.loads(canonical(DEFAULT))
 
 
 def _text(value, name, maximum, *, empty=False):
@@ -71,12 +75,12 @@ def _url(value, platform=None, *, resolve=False):
 
 
 def _registry(store):
-    return store.setting('benchmark_registry', json.loads(canonical(DEFAULT)))
+    return store.setting('benchmark_registry', default_registry())
 
 
 def _read_registry(db):
     row = db.execute("SELECT value FROM settings WHERE key='benchmark_registry'").fetchone()
-    return json.loads(row[0]) if row else json.loads(canonical(DEFAULT))
+    return json.loads(row[0]) if row else default_registry()
 
 
 def _expect(value, expected_hash):

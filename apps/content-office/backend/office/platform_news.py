@@ -12,14 +12,13 @@ import tempfile
 import unicodedata
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
-from functools import lru_cache
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlencode, urlsplit
 from xml.etree.ElementTree import ParseError
 
 from requests import RequestException
 
-from . import benchmarks, discovery
+from . import benchmarks, discovery, operator_config
 from .feeds import clean_text, fetch_public, normalize_url, parse_date, parse_feed
 from .runtime import AlreadyRunning, ProcessLock
 from .store import Store, WorkflowError, canonical, digest, identifier, now
@@ -56,27 +55,61 @@ AI_SIGNALS = re.compile(
     r"인공지능|코딩\s*에이전트|대형\s*언어\s*모델|생성형|챗GPT|머신\s*러닝|딥\s*러닝|제미나이|生成\s*AI|人工知能",
     re.IGNORECASE,
 )
-BLOG_FEEDS = {
+# Official organisation feeds ship with the code. Personal blogs and creator accounts the operator
+# follows are kept out of the public repository: they come from private-config/news-sources.json
+# on the server (see office/operator_config.py) as {"blog_feeds": {"tistory": [[id, name, url]]},
+# "sidecar_sources": {id: [platform, name]}}.
+PUBLIC_BLOG_FEEDS = {
     "naver_blog": (
         ("naver-cloud", "네이버클라우드", "https://rss.blog.naver.com/n_cloudplatform.xml"),
         ("naver-search", "NAVER Search & Tech", "https://rss.blog.naver.com/naver_search.xml"),
         ("naver-kcc", "한국저작권위원회", "https://rss.blog.naver.com/kcc_press.xml"),
     ),
-    "tistory": (
-        ("tistory-blog-a", "개발 블로그 A", "https://blog-a.tistory.com/rss"),
-        ("tistory-blog-b", "개발 블로그 B", "https://blog-b.tistory.com/rss"),
-        ("tistory-blog-c", "개발 블로그 C", "https://blog-c.tistory.com/rss"),
-        ("tistory-blog-d", "개발 블로그 D", "https://blog-d.tistory.com/rss"),
-        ("tistory-blog-e", "개발 블로그 E", "https://blog-e.tistory.com/rss"),
-    ),
+    "tistory": (),
 }
-SIDECAR_SOURCES = {
-    "instagram-sample": ("instagram", "creator.sample"),
+PUBLIC_SIDECAR_SOURCES = {
     "threads-geeknews": ("threads", "GeekNews"),
     "tiktok-trends": ("tiktok", "TikTok Creative Center"),
     "linkedin-openai": ("linkedin", "OpenAI"),
-    **{identity: (platform, name) for platform, feeds in BLOG_FEEDS.items() for identity, name, _ in feeds},
 }
+
+
+def _private_news_sources():
+    value = operator_config.load(operator_config.NEWS_SOURCES, {})
+    return value.get("blog_feeds"), value.get("sidecar_sources")
+
+
+def _text_fields(row, size):
+    return isinstance(row, (list, tuple)) and len(row) == size and all(isinstance(v, str) and v.strip() for v in row)
+
+
+def blog_feeds():
+    """Feeds the blog board reads: public official feeds plus the operator's private list."""
+    feeds = {platform: list(rows) for platform, rows in PUBLIC_BLOG_FEEDS.items()}
+    extra, _ = _private_news_sources()
+    for platform, rows in (extra.items() if isinstance(extra, dict) else ()):
+        if platform not in feeds or not isinstance(rows, list):
+            continue
+        known = {row[0] for row in feeds[platform]}
+        for row in rows:
+            if _text_fields(row, 3) and row[2].startswith("https://") and row[0] not in known:
+                feeds[platform].append(tuple(row))
+                known.add(row[0])
+    return {platform: tuple(rows) for platform, rows in feeds.items()}
+
+
+def sidecar_sources():
+    """Collector ids the board may read from the local sources database, with their labels."""
+    sources = dict(PUBLIC_SIDECAR_SOURCES)
+    _, extra = _private_news_sources()
+    for identity, value in (extra.items() if isinstance(extra, dict) else ()):
+        if isinstance(identity, str) and _text_fields(value, 2) and value[0] in PLATFORMS:
+            sources[identity] = tuple(value)
+    for platform, feeds in blog_feeds().items():
+        sources.update({identity: (platform, name) for identity, name, _ in feeds})
+    return sources
+
+
 REFERENCE = {
     "tiktok": "https://ads.tiktok.com/creative/creativeCenter/trends/hashtag?period=7&region=KR",
     "linkedin": "https://www.linkedin.com/company/openai/",
@@ -358,11 +391,12 @@ def blog_candidates(current, topic=discovery.DEFAULT["topic"]):
         except (RequestException, ValueError, OSError, ParseError):
             return platform, label, False, []
 
+    feeds = blog_feeds()
     with ThreadPoolExecutor(max_workers=4) as pool:
-        futures = [pool.submit(collect, platform, feed) for platform, feeds in BLOG_FEEDS.items() for feed in feeds]
+        futures = [pool.submit(collect, platform, feed) for platform, rows in feeds.items() for feed in rows]
         reports = [future.result() for future in futures]
     groups = {}
-    for platform in BLOG_FEEDS:
+    for platform in feeds:
         own = [(label, ok, items) for code, label, ok, items in reports if code == platform]
         rows = _topic_rows([r for _, _, items in own for r in items], topic)
         latest, references = _rank_rows(platform, rows, current)
@@ -381,7 +415,7 @@ def _sidecar_groups(current):
     groups = {}
     try:
         with sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True, timeout=1) as db:
-            for identity, (platform, label) in SIDECAR_SOURCES.items():
+            for identity, (platform, label) in sidecar_sources().items():
                 rows = db.execute("SELECT title, url, published, observed_at FROM items WHERE source_id=? "
                                   "ORDER BY COALESCE(published, observed_at, '') DESC, observed_at DESC LIMIT 16", (identity,))
                 for title, url, published, observed in rows:
@@ -395,7 +429,7 @@ def _sidecar_groups(current):
 
 
 def _benchmark_groups(store, current):
-    registry = store.setting("benchmark_registry", benchmarks.DEFAULT)
+    registry = store.setting("benchmark_registry", benchmarks.default_registry())
     snapshot = store.setting("benchmark_snapshot", {})
     if snapshot.get("registry_hash") != digest(registry):
         return {}
@@ -632,11 +666,12 @@ def status(store, *, current=None):
             "platforms": panels, "snapshot_hash": snapshot_hash}
 
 
-@lru_cache(maxsize=1)
 def _browser_confirmed_originals():
-    # Original links actually read from public posts. They are research inputs, not approvals.
-    path = Path(__file__).resolve().parent.parent / "config" / "public-observation-originals.json"
-    return json.loads(path.read_text(encoding="utf-8"))
+    # Original links the operator read from public posts in a browser. Research inputs only, never
+    # approvals. Kept in the server's private config, not in the repository.
+    value = operator_config.load(operator_config.OBSERVATION_ORIGINALS, {})
+    return {url: [link for link in links if isinstance(link, str)]
+            for url, links in value.items() if isinstance(url, str) and isinstance(links, list)}
 
 
 def save_platform_idea(store, platform, url, expected_hash):

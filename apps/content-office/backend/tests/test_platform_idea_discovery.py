@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 
 from office.api import create_app
 from office.store import Store, digest
-from office.benchmarks import DEFAULT as BENCHMARK_DEFAULT
+from office.benchmarks import default_registry
 from test_public_evidence_workflow import reference
 
 
@@ -15,7 +15,7 @@ def test_platform_save_resolves_observation_and_researches_before_approval(tmp_p
     stamped = datetime.now(timezone.utc).isoformat()
     item_url = "https://www.instagram.com/example/p/QWERTy12345/"
     title = "AI agent workflow with shortform-engine"
-    store.set_setting("benchmark_snapshot", {"registry_hash": digest(BENCHMARK_DEFAULT), "items": [
+    store.set_setting("benchmark_snapshot", {"registry_hash": digest(default_registry()), "items": [
         {"id": "platform-example", "title": title, "platform": "instagram", "url": item_url,
          "summary": "shortform-engine project demo", "source_id": "sample-instagram",
          "checked_at": stamped, "published_at": stamped, "metrics": {

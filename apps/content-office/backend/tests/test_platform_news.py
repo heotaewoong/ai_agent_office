@@ -3,7 +3,7 @@ from urllib.parse import urlsplit
 
 from office import discovery, platform_news
 from office.store import Store, digest
-from office.benchmarks import DEFAULT as BENCHMARK_DEFAULT
+from office.benchmarks import default_registry
 
 NOW = datetime(2026, 11, 19, 5, 0, tzinfo=timezone.utc)
 
@@ -44,7 +44,7 @@ def test_read_only_platform_news_keeps_observations_on_real_platform_and_preserv
         return {"id": pid, "title": "AI agent walkthrough", "platform": "instagram",
                 "url": url, "source_id": "sample-instagram", "source_name": "Sample creator",
                 "checked_at": NOW.isoformat(), "published_at": NOW.isoformat(), "metrics": metrics}
-    store.set_setting("benchmark_snapshot", {"registry_hash": digest(BENCHMARK_DEFAULT), "items": [
+    store.set_setting("benchmark_snapshot", {"registry_hash": digest(default_registry()), "items": [
         row("example", "https://www.instagram.com/p/test_public_/", {"likes": {"value": 7, "availability": "observed", "precision": "approximate"},
             "comments": {"value": None, "availability": "not_visible", "precision": "unknown"}}),
         row("mismatch", "https://www.youtube.com/watch?v=A0A0A0A0A0A", {}),
@@ -255,7 +255,7 @@ def test_native_popularity_separates_publication_and_observation_uses_fixed_metr
 def test_youtube_registered_rss_fallback_uses_published_date_while_api_popularity_requires_views(tmp_path, monkeypatch):
     store = Store(tmp_path)
     monkeypatch.setenv("HEOBRAIN_PLATFORM_NEWS_SOURCES_DB", str(tmp_path / "missing.db"))
-    creator = next(row for row in BENCHMARK_DEFAULT["sources"] if row["platform"] == "youtube")
+    creator = next(row for row in default_registry()["sources"] if row["platform"] == "youtube")
     listed = [
         {"id": "older", "title": "AI agent guide", "platform": "youtube", "source_id": creator["id"],
          "url": "https://www.youtube.com/watch?v=AA000000000", "source_name": "Example",
@@ -265,7 +265,7 @@ def test_youtube_registered_rss_fallback_uses_published_date_while_api_popularit
          "url": "https://www.youtube.com/watch?v=BB000000000", "source_name": "Example",
          "published_at": NOW.isoformat(), "checked_at": NOW.isoformat()},
     ]
-    store.set_setting("benchmark_snapshot", {"registry_hash": digest(BENCHMARK_DEFAULT), "items": listed})
+    store.set_setting("benchmark_snapshot", {"registry_hash": digest(default_registry()), "items": listed})
     data = platform_news.status(store, current=NOW)["platforms"][0]
     assert data["criteria"]["source"] == "public_rss"
     assert data["criteria"]["kind"] == "latest"

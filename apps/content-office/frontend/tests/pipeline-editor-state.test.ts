@@ -1,9 +1,17 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {readFileSync} from "node:fs";
+import {existsSync, readFileSync} from "node:fs";
+import {homedir} from "node:os";
+import {join} from "node:path";
 import vm from "node:vm";
 
-const html=readFileSync(new URL("../../backend/office/assets/pipeline-studio/index.html",import.meta.url),"utf8");
+// The map is the operator's private drawing and is kept out of the repository. These checks run
+// where it is installed (the server) and are skipped elsewhere (CI, portfolio checkouts).
+const stateDir=process.env.OFFICE_STATE_DIR || join(homedir(),".local/state/heobrain-content-office");
+const mapDir=process.env.OFFICE_PIPELINE_STUDIO_DIR || join(stateDir,"private-assets","pipeline-studio");
+const installed=existsSync(join(mapDir,"index.html"));
+const html=installed?readFileSync(join(mapDir,"index.html"),"utf8"):"";
+const maybe=installed?test:test.skip;
 const sourceHash="synthetic-pipeline-source";
 const fresh=()=>({schemaVersion:1,sourceHash,edits:{},nodes:[],edges:[]});
 const clone=<T>(value:T):T=>JSON.parse(JSON.stringify(value));
@@ -50,7 +58,7 @@ function plans(count:number) {
   return state;
 }
 
-test("저장이 거부되면 적용 후에도 경고를 유지하고 실제 저장 성공 때만 해제한다",()=>{
+maybe("저장이 거부되면 적용 후에도 경고를 유지하고 실제 저장 성공 때만 해제한다",()=>{
   const subject=editor();
   subject.failStorage(true);
   subject.elements["#editor-apply"].onclick();
@@ -65,7 +73,7 @@ test("저장이 거부되면 적용 후에도 경고를 유지하고 실제 저�
   assert.equal(JSON.parse(subject.writes.at(-1)!).edits.source_1.label,"수정 문구");
 });
 
-test("500개 계획에서 추가를 거부하고 기존 편집본과 이력을 보존한다",()=>{
+maybe("500개 계획에서 추가를 거부하고 기존 편집본과 이력을 보존한다",()=>{
   const subject=editor(plans(500));
   const before=JSON.stringify(subject.ctx.state);
   subject.elements["#editor-add"].onclick();
@@ -76,7 +84,7 @@ test("500개 계획에서 추가를 거부하고 기존 편집본과 이력을 �
   assert.match(subject.elements["#editor-message"].textContent,/변경하지 않았습니다.*항목 수 초과/);
 });
 
-test("1501번째 연결선도 저장하지 않고 마지막 정상 편집본을 유지한다",()=>{
+maybe("1501번째 연결선도 저장하지 않고 마지막 정상 편집본을 유지한다",()=>{
   const initial=plans(2);
   initial.edges=Array.from({length:1500},(_,i)=>({id:"plan_edge_"+i,from:"plan_0",to:"plan_1"}));
   const subject=editor(initial),next=clone(initial);
@@ -86,7 +94,7 @@ test("1501번째 연결선도 저장하지 않고 마지막 정상 편집본을 
   assert.equal(subject.writes.length,0);
 });
 
-test("드래그가 허용 좌표를 벗어나면 메모리 상태도 마지막 정상 이력으로 복구한다",()=>{
+maybe("드래그가 허용 좌표를 벗어나면 메모리 상태도 마지막 정상 이력으로 복구한다",()=>{
   const initial=plans(1),subject=editor(initial);
   subject.ctx.state.nodes[0].x=1_000_001;
   assert.equal(subject.ctx.commit(),false);

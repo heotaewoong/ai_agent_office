@@ -1,4 +1,4 @@
-"""Synthetic HTTP fixtures plus consistency checks of the packaged private drawing."""
+"""Synthetic HTTP fixtures plus consistency checks of the private drawing (only where it is installed)."""
 import json
 from pathlib import Path
 import re
@@ -108,9 +108,31 @@ def test_studio_without_trailing_slash_keeps_origin_without_redirect(client, ass
     assert response.content == ((assets / "index.html").read_bytes() if method == "GET" else b"")
 
 
+def test_without_private_map_the_studio_shows_the_public_placeholder(client, tmp_path, monkeypatch):
+    from office import api_pipeline_studio
+    monkeypatch.setattr(api_pipeline_studio, "ASSET_ROOT", tmp_path / "not-installed")
+    authenticate(client)
+    page = client.get("/api/pipeline-studio/")
+    assert page.status_code == 200 and 'id="currentView"' in page.text and page.headers["cache-control"] == "no-store"
+    assert "<script" not in page.text  # The placeholder carries no data and runs nothing.
+    assert client.get("/api/pipeline-studio/baseline.excalidraw").status_code == 404
+
+
+def test_private_map_folder_comes_from_state_dir_or_explicit_setting(tmp_path, monkeypatch):
+    from office import api_pipeline_studio
+    monkeypatch.delenv("OFFICE_PIPELINE_STUDIO_DIR", raising=False)
+    monkeypatch.setenv("OFFICE_STATE_DIR", str(tmp_path / "state"))
+    assert api_pipeline_studio.asset_root() == tmp_path / "state" / "private-assets" / "pipeline-studio"
+    monkeypatch.setenv("OFFICE_PIPELINE_STUDIO_DIR", str(tmp_path / "elsewhere"))
+    assert api_pipeline_studio.asset_root() == tmp_path / "elsewhere"
+
+
 @pytest.fixture(scope="module")
 def packaged_studio():
-    root = Path(__file__).resolve().parents[1] / "office" / "assets" / "pipeline-studio"
+    from office import api_pipeline_studio
+    root = api_pipeline_studio.asset_root()
+    if not (root / "index.html").is_file() or not (root / "baseline.excalidraw").is_file():
+        pytest.skip("The private pipeline map is not installed on this machine")
     html = (root / "index.html").read_text(encoding="utf-8")
     match = re.search(r'<script id="data" type="application/json">(.*?)</script>', html, re.S)
     assert match, "Standalone studio must include its data without a network request"

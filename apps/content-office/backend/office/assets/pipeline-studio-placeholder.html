@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>콘텐츠 공정 지도</title>
+<style>
+  :root { color-scheme: light dark; --ink: #1d2433; --muted: #5b6475; --line: #e4e7ee; --accent: #f08a24; --card: #ffffff; --bg: #f7f8fb; }
+  @media (prefers-color-scheme: dark) { :root { --ink: #eef1f6; --muted: #a8b0bf; --line: #2c3342; --card: #1b2130; --bg: #121722; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.7 system-ui, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; color: var(--ink); background: var(--bg); }
+  main { max-width: 880px; margin: 0 auto; padding: 32px 20px 40px; }
+  h1 { font-size: 22px; margin: 0 0 6px; }
+  p { margin: 0 0 16px; color: var(--muted); word-break: keep-all; }
+  ol { list-style: none; padding: 0; margin: 24px 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+  li { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  li b { display: block; font-size: 15px; }
+  li span { color: var(--muted); font-size: 13px; }
+  li.gate { border-color: var(--accent); }
+  li.gate b::before { content: "사람 승인 "; color: var(--accent); }
+  .note { font-size: 13px; border-left: 3px solid var(--accent); padding: 8px 12px; background: var(--card); border-radius: 0 10px 10px 0; }
+</style>
+</head>
+<body>
+<main id="currentView">
+  <h1>콘텐츠 공정 지도</h1>
+  <p>운영자가 직접 고치는 작업 도면은 이 서버에 아직 없어요. 지금은 공정의 큰 흐름만 보여 드려요.</p>
+  <ol>
+    <li><b>조사</b><span>공식 소식·공개 자료 수집, 근거 점수</span></li>
+    <li class="gate"><b>⓪ 기획 선택</b><span>사람이 주제와 근거를 고름</span></li>
+    <li><b>원고</b><span>LangGraph 검수 루프, 0원 규칙 검사</span></li>
+    <li class="gate"><b>① 원고</b><span>사람이 읽고 승인</span></li>
+    <li><b>제작</b><span>글·카드 먼저, 영상은 따로 확인 후</span></li>
+    <li class="gate"><b>② 출고</b><span>채널별 최종본 승인</span></li>
+    <li class="gate"><b>③ 회차</b><span>뉴스레터·홍보 발송 승인</span></li>
+  </ol>
+  <p class="note">작업 도면 파일은 서버의 비공개 자료 폴더(<code>&lt;OFFICE_STATE_DIR&gt;/private-assets/pipeline-studio/</code>)에 넣으면 이 자리에 나와요. 공개 저장소에는 넣지 않아요.</p>
+</main>
+</body>
+</html>
