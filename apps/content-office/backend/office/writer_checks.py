@@ -1,10 +1,8 @@
 """글쓰기 0원 검사: 인용 대조, 방향 대조, AI 상투 표현, 고친 뒤 사실 유지, 원문 베끼기 (2026-11-27).
 
 v2_harness의 0원 규칙(Layer 1)에 붙는다. 모델을 부르지 않아 비용이 없다.
-방식 출처(코드 복사 없음): 공개 오픈소스 예제 커밋 9057798 (MIT + Commons Clause)의
-lib/check.mjs quoteMatch, directionNear, directionClashes와 lib/humanize.mjs compare, banned.json.
-원문 베끼기(copy_overlap)는 공개 오픈소스 예제 커밋 d4b4712 (MIT)의
-skill/oss-business-kit/tools/check-clone.mjs 방식(낱말 다섯 개가 연달아 같으면 겹침)을 원고와 근거 원문에 맞게 다시 썼다.
+검사 다섯 가지: 인용이 원문 그대로인지, 늘었다·줄었다 같은 방향이 근거와 같은지, AI 상투 표현, 고친 뒤 사실을 잃지
+않았는지, 원문 베끼기(낱말 다섯 개가 연달아 같으면 겹침)다.
 오프라인 검증(evals/writer_checks.py, 같은 규칙): 승인 원고 14편으로 만든 고장 초안 30개를 모두 잡았고
 (기존 0원 검사는 0개), 고치지 않은 대조군 10개에서 오탐이 없었다(2026-11-26).
 
@@ -47,7 +45,7 @@ WATCH = ("다양한", "효과적인", "효과적으로", "에 있어서", "이�
 WESTERN = ("산장", "벽난로", "오두막", "캠프파이어", "추수감사절", "와인 셀러")
 STRONG = ("최고", "최초", "1위", "보장", "평생", "100%")
 FORMAL = re.compile(r"(습니다|입니다|됩니다)[.!?…]*$")
-# 혼자 묻고 답하기(oss-writer-kit humanize 연출 패턴): 물음표 문장 바로 뒤에 스스로 답을 내놓는 문장.
+# 혼자 묻고 답하기(AI 글에 흔한 연출): 물음표 문장 바로 뒤에 스스로 답을 내놓는 문장.
 SELF_ANSWER = re.compile(r"^(바로|정답은|답은|이유는|그 이유는|그건|결론은)")
 HAEYO = re.compile(r"(요|죠)[.!?…]*$")
 ENDING = re.compile(r"([가-힣]{1,3})[.!?…]*$")
@@ -253,7 +251,7 @@ def fact_keep(before, after, sources=None, allowed=()):
 
 
 # ---------- 원문 베끼기 ----------
-COPY_RUN = 5  # 낱말 다섯 개가 연달아 같으면 베낀 것으로 본다(oss-business-kit 기본값)
+COPY_RUN = 5  # 낱말 다섯 개가 연달아 같으면 베낀 것으로 본다
 COPY_RUN_LATIN = 8  # 한글이 없는 영어 구간은 용어·제목이 많아 여덟 개부터 본다(운영 원고 14편 대조, 2026-11-27)
 # 낱말: 숫자+단위(40점, 2026년, 15%), 영문 덩어리(route-to-sink 같은 붙임표 용어는 한 낱말), 한글 덩어리.
 WORD = re.compile(r"[0-9]+(?:[.,][0-9]+)*[가-힣%]*|[a-z]+(?:[-'’][a-z0-9]+)*[0-9]*|[가-힣]+|[぀-ヿ一-鿿]+")
@@ -339,7 +337,7 @@ def _sentences(text):
 
 
 def rhythm_notes(text, evidence_text=""):
-    """말투 리듬(oss-writer-kit humanize의 리듬 검사 방식): 같은 끝이 4번, 혼자 묻고 답하기 2번, 해요체 사이 습니다체, 비슷한 문장 길이.
+    """말투 리듬: 같은 끝이 4번, 혼자 묻고 답하기 2번, 해요체 사이 습니다체, 비슷한 문장 길이.
     모두 알림이고 막지 않는다."""
     notes, sentences = [], _sentences(text)
     endings = [match.group(1) for sentence in sentences if (match := ENDING.search(re.sub(r"[\"'”’)\]]+$", "", sentence)))]

@@ -1,6 +1,6 @@
 # HeoBrain AI 콘텐츠 자동화 에이전트 v6 설계
 
-작성 2026-10-27 · 근거 보고서 `reports/AI 콘텐츠 자동화 에이전트 벤치마킹.md`(인용 104개) · 연구 노트 `research_notes/AI 콘텐츠 자동화 에이전트 벤치마킹/` 5개 · 기존 설계 `docs/superpowers/specs/2026-10-26-content-office-design.md`
+작성 2026-10-27 · 기존 설계 `docs/superpowers/specs/2026-10-26-content-office-design.md` (조사 노트는 공개 저장소 밖에 보관)
 
 ## 1. 결정
 

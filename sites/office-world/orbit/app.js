@@ -2,7 +2,6 @@ import {createSpaceCity} from './scene.js';
 import {createWorkspacePanels} from './panels.js';
 import {createKnowledgeLab} from './lab.js';
 import {createOperationsLab} from './ops.js';
-import {createCoveragePanel} from './coverage.js';
 import {createOperationalPanel} from './operational.js';
 import {createOfficeBridge} from './bridge.js';
 
@@ -16,7 +15,7 @@ const teamText={content:'Noah · Mia',marketing:'Ethan · Oliver',data:'Ada',dev
 const colors={hq:'#b39258',content:'#bf784f',marketing:'#ad6996',data:'#658db9',development:'#a78b4f'};
 const tints={content:'#f4e8de',marketing:'#f3e4ec',data:'#e4ebf3',development:'#eee8d9'};
 const worlds=[{id:'orbital',name:'궤도 본사',en:'ORBITAL',desc:'별 사이에 떠 있는 우리의 본사'},{id:'cloud',name:'구름 위 캠퍼스',en:'CLOUD',desc:'공중도시로 이어지는 맑은 하늘'},{id:'garden',name:'가든 테라스',en:'GARDEN',desc:'차분한 자연빛과 초록의 풍경'},{id:'night',name:'미드나잇',en:'MIDNIGHT',desc:'집중을 위한 밤과 따뜻한 불빛'}];
-let scene=null,panels=null,knowledge=null,operations=null,coverage=null,operational=null,bridge=null,currentPanel=null,viewMode='3d',activeWorld='orbital',tour=false,quality='balanced',toastTimer,renderFrame,data,activeSection='city',summary={state:'loading'},snapshotAvailable=false;
+let scene=null,panels=null,knowledge=null,operations=null,operational=null,bridge=null,currentPanel=null,viewMode='3d',activeWorld='orbital',tour=false,quality='balanced',toastTimer,renderFrame,data,activeSection='city',summary={state:'loading'},snapshotAvailable=false;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 if(reduced)document.body.classList.add('reduced-motion');
 function toast(message){clearTimeout(toastTimer);$('#toast').textContent=message;$('#toast').hidden=false;toastTimer=setTimeout(()=>$('#toast').hidden=true,4000);}
@@ -41,7 +40,6 @@ function openSection(id,context){
  currentPanel?.close();currentPanel=null;
  if(id==='city'){setActive('city');return;}
  if(operationalSections[id]){currentPanel=operational;operational.open(operationalSections[id]);}
- else if(id==='coverage'){currentPanel=coverage;coverage.open();}
  else if(['memory','training','evolution','long'].includes(id)){
   currentPanel=knowledge;knowledge.open(({memory:'short',training:'training',evolution:'evolution',long:'long'})[id]);
  }else if(['people','meetings','automation','connections'].includes(id)){
@@ -65,7 +63,7 @@ function buildWorlds(){
  $('#world-grid').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{activeWorld=b.dataset.world;scene?.setWorld(activeWorld);$('#world-label').textContent=worlds.find(w=>w.id===activeWorld).name;buildWorlds();$('#map-dialog').close();toast('도시의 분위기를 바꿨습니다. 업무 데이터는 그대로입니다.');}));
 }
 function commandResults(q=''){
- const entries=[...nav,...dock,['coverage','features','원본 기능 대조'],['features','features','기능 위치 지도'],['snapshot-tasks','tasks','Hermes 업무 예시'],['settings','settings','회사 설정 설계']].map(([section,ic,name])=>({section,icon:ic,name,type:operationalSections[section]?'운영 조회':section==='chat'?'기존 비서':'설계·관측'}));
+ const entries=[...nav,...dock,['features','features','기능 위치 지도'],['snapshot-tasks','tasks','Hermes 업무 예시'],['settings','settings','회사 설정 설계']].map(([section,ic,name])=>({section,icon:ic,name,type:operationalSections[section]?'운영 조회':section==='chat'?'기존 비서':'설계·관측'}));
  entries.push(...[{section:'long',name:'장기 기억 · 지식 검토와 검색'},{section:'training',name:'SFT · DPO 학습 데이터와 계획'},{section:'evolution',name:'SLERP · Task Arithmetic 모델 병합 원리'}].map(e=>({...e,icon:'memory',type:'새 체험 화면'})));
  for(const t of data.teams)entries.push({section:'people',icon:t.id,name:t.name+'팀',type:'팀',context:{team:t.id}});
  for(const f of data.features)entries.push({section:'features',icon:'features',name:f.name,type:f.product,context:{featureId:f.id,query:f.name}});
@@ -81,7 +79,6 @@ async function init(){
  $('#team-list').innerHTML=data.teams.map(t=>`<button class="team-row" data-focus="${t.id}" style="--team:${colors[t.id]};--tint:${tints[t.id]}" aria-label="${t.name} 오피스"><span class="team-emblem">${icon(t.id)}</span><span class="team-text"><strong>${t.name}</strong><small>${teamText[t.id]}</small></span>${icon('chevron')}</button>`).join('');
  $('#snapshot-source-note').textContent=snapshotAvailable?`공개 예시 작업 ${data.cards.length}개입니다. 실제 운영 상태는 위에서 확인할 수 있습니다.`:'관측 사본을 불러오지 못했습니다. 프로필·기능 목록은 확인이 필요합니다.';
  panels=createWorkspacePanels($('#workspace'),{data,onNavigate:openSection,onToast:toast});
- coverage=createCoveragePanel($('#coverage-workspace'),{onNavigate:openSection});
  knowledge=createKnowledgeLab($('#knowledge-workspace'),{onToast:toast});
  operations=createOperationsLab($('#operations-workspace'),{data,onToast:toast,onWorld:()=>openDialog('map-dialog')});
  bridge=createOfficeBridge({onFocus:({itemId}={})=>{if(labels[itemId])selectTeam(itemId);},onRefresh:()=>operational?.refresh(),onObservation:()=>toast('기존 비서의 처리 상태가 갱신됐습니다. 결과와 승인 여부는 해당 기록에서 확인하세요.'),onReportAction:()=>scene?.setPaused?.(true),onToast:toast});
@@ -132,5 +129,5 @@ $('#brief-form').addEventListener('submit',e=>{
 $('#city-canvas').addEventListener('space-city-error',e=>toast(e.detail));
 document.addEventListener('workspace-close',()=>setActive('city'));
 document.addEventListener('workspace-open',e=>setActive(e.detail.section==='reports'?'library':e.detail.section));
-window.addEventListener('pagehide',()=>{cancelAnimationFrame(renderFrame);scene?.dispose();panels?.destroy();knowledge?.destroy();operations?.destroy();coverage?.destroy();operational?.destroy();bridge?.destroy();});
+window.addEventListener('pagehide',()=>{cancelAnimationFrame(renderFrame);scene?.dispose();panels?.destroy();knowledge?.destroy();operations?.destroy();operational?.destroy();bridge?.destroy();});
 init().catch(error=>{$('#loading').textContent='본사 화면을 열지 못했습니다. 새로고침 후 다시 확인해 주세요.';updateOperationalSummary({state:'error',message:'화면 초기화 실패'});console.error(error);});

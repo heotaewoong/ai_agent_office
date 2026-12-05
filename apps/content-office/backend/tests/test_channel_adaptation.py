@@ -149,8 +149,8 @@ def test_user_selected_blog_and_short_titles_survive_model_refine_and_are_review
     assert result['source_packet']['body'] == original and result['source_approval'] is None
 
 
-def test_x_uses_weighted_length_like_oss_rule_and_formats_are_checked_in_code():
-    """2026-11-27 실패 분류: 형식 지적 28/59건을 검수 모델이 잡았어요. 규격을 코드로 옮겨요(공개 오픈소스 예제 xcount 규칙)."""
+def test_x_uses_weighted_length_and_formats_are_checked_in_code():
+    """2026-11-27 실패 분류: 형식 지적 28/59건을 검수 모델이 잡았어요. 규격을 코드로 옮겨요(X 가중치 글자 수)."""
     from office.channel_adaptation import adaptation_issues, x_length
     assert x_length('가' * 10) == 20 and x_length('abc') == 3 and x_length('보기 https://heobrain.kr/a/b/c') == 2 * 2 + 1 + 23
     packet = {'body': '본문', 'channel_policy_version': 'x', 'source_article_url': 'https://heobrain.kr/a',

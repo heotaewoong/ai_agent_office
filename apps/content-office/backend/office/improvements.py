@@ -142,7 +142,7 @@ REASON_LABELS = {"fact": "사실", "explanation": "설명", "style": "문체", "
 
 
 def rejection_lesson(job, approval):
-    """승인① 반려를 교훈 후보로 바꾼다(oss-company-kit 결재 기억 방식). 승인은 사람이 교훈 검토에서 한다."""
+    """승인① 반려를 교훈 후보로 바꾼다(결재 기억). 승인은 사람이 교훈 검토에서 한다."""
     from .store import identifier
     labels = ", ".join(REASON_LABELS.get(reason, reason) for reason in approval.get("reasons") or []) or "이유 미선택"
     note = str(approval.get("note") or "").strip()

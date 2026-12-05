@@ -8,7 +8,7 @@
 
 **Tech Stack:** Python 3.12, FastAPI, SQLite, pytest, Next.js 16 / React 19 / TypeScript.
 
-**Spec:** `docs/superpowers/specs/2026-10-27-ai-content-agent-design.md` (근거: `reports/AI 콘텐츠 자동화 에이전트 벤치마킹.md`)
+**Spec:** `docs/superpowers/specs/2026-10-27-ai-content-agent-design.md`
 
 ## Global Constraints
 

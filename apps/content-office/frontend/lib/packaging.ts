@@ -32,7 +32,7 @@ export function packagingRequired(job: Pick<Job, "article" | "packaging">): bool
   return job.article?.origin === "idea" && !job.packaging;
 }
 
-// 제목 점수(0원, oss-writer-kit plan-hooks의 점수 방식을 우리 규칙에 맞춤): 100점에서 빼요. 고르는 건 사람이에요.
+// 제목 점수(0원): 100점에서 빼요. 고르는 건 사람이에요.
 const OVERCLAIM = ["3일 완성", "무조건 합격", "100% 합격", "뇌과학으로 입증", "단기간에 완벽", "누구나 쉽게", "이것만 보면 끝", "최고", "최초", "평생", "보장"];
 const AI_TELLS = ["알아보겠습니다", "살펴보겠습니다", "결론적으로", "정리하자면", "혁신적인", "획기적인", "게임 체인저", "극대화", "시너지"];
 function scoreLine(text: string, sourceText: string, short: [number, string], long: [number, string, number]): { score: number; reasons: string[] } {

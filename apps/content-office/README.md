@@ -227,7 +227,7 @@ flowchart TD
 - **운영:** SQLite WAL, 영속 큐, OS 단일 작업자 lock, 강제 종료 작업의 unknown 전환, 예산 원자 예약, 명시적 재시도, 고정 마감 감시를 구현했습니다.
 - **과거 지식:** 원본111개 Markdown/고유103개/3,192절을 로컬 검색할 수 있습니다. 검색 결과는 과거 계획·근거이며 현재 지시나 실행 권한이 아닙니다.
 
-세부 연결은 [이전 파이프라인→실제 구현표](docs/pipeline-traceability.md), [기존 소스 재사용과 미연결 범위](docs/reference-reuse.md)를 참고합니다.
+세부 연결은 [이전 파이프라인→실제 구현표](docs/pipeline-traceability.md)를 참고합니다.
 
 ## 상품·쿠폰 캠페인을 앱에서 이어가는 방법
 

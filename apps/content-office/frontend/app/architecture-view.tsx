@@ -137,29 +137,21 @@ export function ArchitectureView() {
   );
 }
 
-/** 저장소에서 가져온 방법과 그 판단. 파이프라인 화면의 '가져온 방법·판단' 탭이 쓴다. */
+/** 기능을 넣을지 말지 정한 기록. 파이프라인 화면의 '기술 결정' 탭이 쓴다. */
 export function AdoptionSection({ doc }: { doc: ArchitectureOverview["doc"] }) {
   const [state, setState] = useState<AdoptionState | "all">("all");
-  const [repo, setRepo] = useState<string>("all");
   const rows = doc.adoptions ?? [];
   const counts = adoptionCounts(rows);
-  const shown = filterAdoptions(rows, state, repo);
+  const shown = filterAdoptions(rows, state);
   return <section id="pipeline-adoptions" className="arch-section" tabIndex={-1} aria-labelledby="pipeline-adoptions-title">
-    <div className="arch-section-heading"><span className="arch-index">판단</span><div><h2 id="pipeline-adoptions-title" tabIndex={-1}>가져온 방법과 기술 판단</h2><p>{doc.adoptions_note}</p></div></div>
-    {!!doc.adoption_repos?.length && <div className="arch-table" role="region" aria-label="읽은 저장소 표 · 좁은 화면에서는 가로로 이동" tabIndex={0}><table>
-      <caption>공개 오픈소스 예제 저장소 중 콘텐츠 자동화와 관련된 6개. 커밋을 고정해 읽었고 코드는 옮기지 않았습니다.</caption>
-      <thead><tr><th scope="col">저장소</th><th scope="col">읽은 커밋</th><th scope="col">라이선스</th><th scope="col">무엇을 하나</th><th scope="col">판단 수</th></tr></thead>
-      <tbody>{doc.adoption_repos.map((row) => <tr key={row.repo}><th scope="row"><button type="button" className="arch-repo-filter" aria-pressed={repo === row.repo} onClick={() => setRepo(repo === row.repo ? "all" : row.repo)}>{row.repo}</button></th><td className="mono">{row.commit}</td><td>{row.license}</td><td>{row.what}</td><td className="num">{rows.filter((r) => r.repo === row.repo).length}</td></tr>)}</tbody>
-    </table></div>}
+    <div className="arch-section-heading"><span className="arch-index">판단</span><div><h2 id="pipeline-adoptions-title" tabIndex={-1}>기술 결정 기록</h2><p>{doc.adoptions_note}</p></div></div>
     <div className="arch-adoption-filters" role="group" aria-label="판단 상태로 걸러 보기">
       <button type="button" aria-pressed={state === "all"} onClick={() => setState("all")}>전체 <b>{rows.length}</b></button>
       {ADOPTION_STATES.map((key) => <button type="button" key={key} className={`adopt-${key}`} aria-pressed={state === key} onClick={() => setState(state === key ? "all" : key)}>{ADOPTION_LABELS[key]} <b>{counts[key]}</b></button>)}
-      {repo !== "all" && <button type="button" className="arch-filter-clear" onClick={() => setRepo("all")}>{repo}만 보는 중 · 해제</button>}
     </div>
     <div className="arch-adoptions">{shown.map((row) => <article key={row.id} className={`arch-adoption adopt-${row.state}`}>
       <header><span className={`arch-pill adopt-${row.state}`}>{ADOPTION_LABELS[row.state]}</span><h3>{row.took}</h3></header>
       <dl>
-        <div><dt>어디서</dt><dd><span className="mono">{row.repo}</span> · {row.source}</dd></div>
         <div><dt>여기서는</dt><dd>{row.here}</dd></div>
         <div><dt>판단</dt><dd>{row.why}</dd></div>
       </dl>

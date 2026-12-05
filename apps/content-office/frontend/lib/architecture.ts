@@ -4,8 +4,7 @@ export type FlowStep =
   | { kind: "step" };
 export type UnitCost = { task: string; role: string; unit: string; where: string };
 export type AdoptionState = "built" | "adapted" | "exists" | "next" | "skip";
-export type Adoption = { id: string; state: AdoptionState; repo: string; source: string; took: string; here: string; why: string };
-export type AdoptionRepo = { repo: string; commit: string; license: string; what: string };
+export type Adoption = { id: string; state: AdoptionState; took: string; here: string; why: string };
 export type UsageRow = { role: string; model: string; calls: number; krw: number; per_call: number };
 export type TestCounts = { passed: number; failed: number; skipped?: number; errors?: number };
 export type ArchitectureOverview = {
@@ -19,7 +18,6 @@ export type ArchitectureOverview = {
     rails: { title: string; text: string }[];
     status: { state: "ok" | "warn" | "off"; label: string; text: string; note: string }[];
     adoptions_note?: string;
-    adoption_repos?: AdoptionRepo[];
     adoptions?: Adoption[];
   };
   git: { commit: string | null; committed_at: string | null; subject: string | null; recent: { commit: string; at: string; author: string; subject: string }[] };
@@ -78,9 +76,9 @@ export function adoptionCounts(rows: Adoption[]): Record<AdoptionState, number> 
   return counts;
 }
 
-/** 화면 필터: 상태와 저장소로 좁힌다. 원래 순서(판단 기록 순서)는 지킨다. */
-export function filterAdoptions(rows: Adoption[], state: AdoptionState | "all", repo: string | "all") {
-  return rows.filter((row) => (state === "all" || row.state === state) && (repo === "all" || row.repo === repo));
+/** 화면 필터: 판단 상태로 좁힌다. 원래 순서(판단 기록 순서)는 지킨다. */
+export function filterAdoptions(rows: Adoption[], state: AdoptionState | "all") {
+  return rows.filter((row) => state === "all" || row.state === state);
 }
 
 export function shortCommit(commit: string | null | undefined) {

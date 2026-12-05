@@ -2,7 +2,7 @@
 
 This interface replaces the default office-world presentation. The original world files remain at the parent directory for rollback. Existing Content Office authentication, approval gates, business records and native assistant bridge remain authoritative.
 
-The scene and interface are HeoBrain-specific. Feature inventories reference 사무실 화면 (reference office app) and open-source examples (public notebooks); inventory entries are not a claim that every external capability has been implemented. Local training and model-merge demonstrations do not call training services or operate real models.
+The scene and interface are HeoBrain-specific. The feature map lists HeoBrain's own operating-center and office-screen features with their honest status; an entry is not a claim that the feature is already live. Local training and model-merge demonstrations do not call training services or operate real models.
 
 Bundled dependencies (no runtime CDN):
 

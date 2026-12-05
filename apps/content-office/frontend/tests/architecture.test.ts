@@ -94,12 +94,12 @@ test("CI 검증형·누락·부분 배포 기록을 안전하게 표시하고 �
 test("adoptionCounts fills every state and filterAdoptions keeps the recorded order", async () => {
   const { adoptionCounts, filterAdoptions } = await import("../lib/architecture.ts");
   const rows = [
-    { id: "a", state: "built", repo: "oss-writer-kit", source: "", took: "", here: "", why: "" },
-    { id: "b", state: "adapted", repo: "oss-writer-kit", source: "", took: "", here: "", why: "" },
-    { id: "c", state: "skip", repo: "oss-marketer-kit", source: "", took: "", here: "", why: "" },
+    { id: "a", state: "built", took: "", here: "", why: "" },
+    { id: "b", state: "adapted", took: "", here: "", why: "" },
+    { id: "c", state: "skip", took: "", here: "", why: "" },
   ] as const;
   const counts = adoptionCounts([...rows]);
   assert.deepEqual(counts, { built: 1, adapted: 1, exists: 0, next: 0, skip: 1 });
-  assert.deepEqual(filterAdoptions([...rows], "all", "oss-writer-kit").map((r) => r.id), ["a", "b"]);
-  assert.deepEqual(filterAdoptions([...rows], "skip", "all").map((r) => r.id), ["c"]);
+  assert.deepEqual(filterAdoptions([...rows], "all").map((r) => r.id), ["a", "b", "c"]);
+  assert.deepEqual(filterAdoptions([...rows], "skip").map((r) => r.id), ["c"]);
 });

@@ -13,7 +13,7 @@ CHANNEL_COPY = {
     "instagram_english": (2200, "원문 주제의 핵심 → 사실·과정 → 해당 주제의 확인 사항. 영어 독자를 위한 en-US 본문"),
 }
 COPY_LOCALES = {key: 'en' if key == 'instagram_english' else 'ko' for key in CHANNEL_COPY}
-# X는 글자를 가중치로 센다(공개 오픈소스 예제 oss-marketer-kit의 xcount와 같은 규칙, 공개 twitter-text v3 설정):
+# X는 글자를 가중치로 센다(공개된 twitter-text v3 설정과 같은 규칙):
 # 라틴 문자 등은 1, 한글, 한자, 이모지는 2, 주소는 길이와 관계없이 23. 한도는 280이다(2026-11-27 사용자 결정).
 X_LIMIT = 280
 X_URL_WEIGHT = 23

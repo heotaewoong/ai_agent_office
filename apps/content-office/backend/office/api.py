@@ -949,7 +949,7 @@ def create_app(store: Store | None = None):
     @app.post('/api/jobs/{job_id}/thumbnail-studio/frame')
     def thumbnail_studio_frame(job_id: str, body: ThumbnailFrameRequest):
         """내 영상의 한 장면을 썸네일 후보로 넣는다(0원). 요청 시각 앞뒤에서 가장 선명한 장면을 고르고,
-        얼굴(또는 운영자가 고른 위치)을 오른쪽에 두고 자른다. 방식: oss-writer-kit frames.mjs·focus.mjs."""
+        얼굴(또는 운영자가 고른 위치)을 오른쪽에 두고 자른다(office/frame_focus.py)."""
         import tempfile
         from pathlib import Path as _Path
         from .api_quiz_cards import _verified_path

@@ -85,7 +85,6 @@ export function MemoryStoryPanel({ job, busy, action }: { job: Job; busy: boolea
           <li><strong>글과 그림을 같이</strong> 보면 한쪽만 볼 때보다 오래 남아요(이중 부호화). 그래서 한 장에 기억할 것 하나, 장면 하나만 둬요.</li>
           <li><strong>마지막은 교훈 대신 떠올려 보기</strong>예요. 답을 꺼내 보는 연습(인출 연습)이 다시 읽기보다 기억에 남아요. 정답은 다음 장에 있어요.</li>
           <li><strong>그림 계약</strong>: 글에 나온 물건(책, 노트, 러닝머신…)이 그 장 그림에 없으면 검사가 잡아요. 원고에 없는 숫자도 잡아요.</li>
-          <li>방법은 oss-writer-kit의 그림책 동화(story.mjs)에서 배웠고, 동화 대신 HeoBrain 학습용으로 바꿔 새로 만들었어요.</li>
         </ul>
       </details>
       {!approved && <p className="muted">① 원고 승인 뒤에 만들 수 있어요. 출고 승인②와 게시는 따로 사람이 해요.</p>}

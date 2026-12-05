@@ -195,7 +195,7 @@ def _text_hash(text):
 
 
 def _readback(store, record, snippet):
-    """저장 뒤 다시 읽기(oss-marketer-kit 업로드 마무리 방식): 보낸 제목, 설명, 태그가 실제로 그렇게 저장됐는지 비교한다.
+    """저장 뒤 다시 읽기: 보낸 제목, 설명, 태그가 실제로 그렇게 저장됐는지 비교한다.
     공개 범위와 상태는 바꾸지 않고, 다른 점과 응답에 없어 확인 못 한 칸만 남긴다."""
     sent = record.get("sent")
     if not isinstance(sent, dict) or not isinstance(snippet, dict):

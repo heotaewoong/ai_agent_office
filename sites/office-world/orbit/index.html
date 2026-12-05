@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light"><title>HeoBrain — 우주 본사</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./panels.css"><link rel="stylesheet" href="./lab.css"><link rel="stylesheet" href="./ops.css"><link rel="stylesheet" href="./coverage.css"><link rel="stylesheet" href="./operational.css">
+<link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./panels.css"><link rel="stylesheet" href="./lab.css"><link rel="stylesheet" href="./ops.css"><link rel="stylesheet" href="./operational.css">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/controls/OrbitControls.js":"./vendor/OrbitControls.js","three/addons/geometries/RoundedBoxGeometry.js":"./vendor/RoundedBoxGeometry.js"}}</script>
 </head>
 <body>
@@ -15,7 +15,7 @@
  <button class="global-search" id="command-open"><svg class="icon"><use href="./icons.svg#search"/></svg><span>업무, 동료, 기능 찾기</span><kbd>Ctrl K</kbd></button>
  <span class="preview-badge operational-status" id="connection-status" data-state="loading" role="status">운영 조회 중</span><button class="owner-button" id="owner-settings" aria-label="회사 설정 설계">H</button>
 </header>
-<nav class="rail" aria-label="주요 업무"><div id="primary-nav"></div><div class="rail-bottom"><button data-section="coverage" title="원본 기능 대조" aria-label="원본 기능 대조"><svg class="icon"><use href="./icons.svg#features"/></svg><span>기능</span></button><button data-section="settings" title="설정" aria-label="설정"><svg class="icon"><use href="./icons.svg#settings"/></svg><span>설정</span></button></div></nav>
+<nav class="rail" aria-label="주요 업무"><div id="primary-nav"></div><div class="rail-bottom"><button data-section="features" title="기능 위치 지도" aria-label="기능 위치 지도"><svg class="icon"><use href="./icons.svg#features"/></svg><span>기능</span></button><button data-section="settings" title="설정" aria-label="설정"><svg class="icon"><use href="./icons.svg#settings"/></svg><span>설정</span></button></div></nav>
 <main id="main" class="layout">
  <section class="city-stage" aria-label="HeoBrain 우주 본사">
   <div id="city-canvas"></div><div id="flat-office" class="flat-office" hidden><div class="flat-orbit-heading"><span class="eyebrow">FOCUS DESK</span><h2>팀과 업무에 집중하기</h2><p>3D 렌더링을 쉬고 같은 업무 화면을 이용합니다.</p></div><button class="flat-hq" data-section="approvals"><span>✦</span><strong>루미 총괄</strong><small>검토함 열기 →</small></button><div class="flat-teams"></div></div><div id="city-labels" class="city-labels"></div>
@@ -38,7 +38,7 @@
   <div class="snapshot-source-card"><span class="eyebrow">공개 데모</span><h3>Hermes 업무 예시와 기능 지도</h3><p id="snapshot-source-note">공개 예시를 불러오고 있습니다.</p><button data-section="snapshot-tasks">예시 작업 보기 →</button><button data-section="features">95개 기능 위치 지도 →</button></div>
   <button id="new-brief" class="primary-button secondary-brief"><svg class="icon"><use href="./icons.svg#skills"/></svg>업무 설계 초안 만들기<svg class="icon"><use href="./icons.svg#arrow"/></svg></button><p class="brief-note">실행 없는 연습입니다. 입력은 이 탭 안에서만 다룹니다.</p>
  </aside>
- <div id="workspace" class="workspace" hidden></div><div id="knowledge-workspace" hidden></div><div id="operations-workspace" hidden></div><div id="coverage-workspace" hidden></div><div id="operational-workspace" hidden></div>
+ <div id="workspace" class="workspace" hidden></div><div id="knowledge-workspace" hidden></div><div id="operations-workspace" hidden></div><div id="operational-workspace" hidden></div>
 </main>
 <footer class="bottom-dock" aria-label="빠른 도구"><div class="dock-title"><span class="mini-dot"></span>WORKSPACE</div><div id="dock-items"></div><button id="help-open" class="dock-help" aria-label="운영 조회와 설계 실습 안내"><svg class="icon"><use href="./icons.svg#help"/></svg></button></footer>
 <dialog id="map-dialog" class="shell-dialog map-dialog" aria-labelledby="map-title"><div class="dialog-top"><div><div class="eyebrow">ONE WORLD, MANY PLACES</div><h2 id="map-title">어디에서 일할까요?</h2></div><button class="icon-button dialog-close" aria-label="맵 선택 닫기"><svg class="icon"><use href="./icons.svg#close"/></svg></button></div><p>본사와 팀 구성은 유지하고 도시의 분위기를 바꿔 보세요.</p><div id="world-grid" class="world-grid"></div><div class="dialog-note">4가지 공간 분위기를 선택합니다. 업무 데이터와 봇 설정은 바뀌지 않습니다.</div></dialog>

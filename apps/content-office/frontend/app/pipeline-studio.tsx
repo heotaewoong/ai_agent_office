@@ -179,7 +179,7 @@ export function PipelineStudio() {
     <div className="pipeline-studio-tabs" role="tablist" aria-label="파이프라인 보기" onKeyDown={navigateTabs}>
       <button type="button" role="tab" id="pipeline-tab-map" data-testid="pipeline-tab-map" aria-controls="pipeline-panel-map" aria-selected={tab==="map"} tabIndex={tab==="map"?0:-1} onClick={()=>setTab("map")}>기획·구현 지도</button>
       <button type="button" role="tab" id="pipeline-tab-operations" data-testid="pipeline-tab-operations" aria-controls="pipeline-panel-operations" aria-selected={tab==="operations"} tabIndex={tab==="operations"?0:-1} onClick={()=>setTab("operations")}>운영 상세</button>
-      <button type="button" role="tab" id="pipeline-tab-adoptions" data-testid="pipeline-tab-adoptions" aria-controls="pipeline-panel-adoptions" aria-selected={tab==="adoptions"} tabIndex={tab==="adoptions"?0:-1} onClick={()=>setTab("adoptions")}>가져온 방법·판단</button>
+      <button type="button" role="tab" id="pipeline-tab-adoptions" data-testid="pipeline-tab-adoptions" aria-controls="pipeline-panel-adoptions" aria-selected={tab==="adoptions"} tabIndex={tab==="adoptions"?0:-1} onClick={()=>setTab("adoptions")}>기술 결정</button>
     </div>
     <div id="pipeline-panel-map" role="tabpanel" aria-labelledby="pipeline-tab-map" hidden={tab!=="map"}>
       <div className={`pipeline-studio-canvas${expanded?" is-expanded":""}`} ref={canvas} role={expanded?"dialog":undefined} aria-modal={expanded?true:undefined} aria-labelledby={expanded?"pipeline-map-title":undefined} data-testid="pipeline-map-canvas">
