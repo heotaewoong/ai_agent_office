@@ -1,64 +1,160 @@
-# HeoBrain AI 오피스
+# HeoBrain AI 콘텐츠 오피스
 
-## 메인 콘텐츠 자동화 계획서
+> 사람이 승인하는 AI 콘텐츠 자동화 시스템. 조사부터 원고, 제작, 채널 전달까지 AI가 일하고, 돈이 들거나 밖으로 나가는 순간마다 사람이 결정합니다.
 
-[2026-10-29 콘텐츠 파이프라인·리드마그넷 보완](reports/2026-10-29-content-pipeline.md) · [AI 자동화 무료 체험 작업표 초안](reports/2026-10-29-ai-automation-workbook.md). 학습/생산성 두 영역의 무료 자료 제작→제공→전달→선택적 후속 안내→관련 상품을 구분한 설계이며 실제 수집·발송 연결은 별도입니다.
+[![verify](https://github.com/heotaewoong/ai_agent_office/actions/workflows/verify.yml/badge.svg)](https://github.com/heotaewoong/ai_agent_office/actions/workflows/verify.yml)
+![Python](https://img.shields.io/badge/Python-3.14-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.162-009688?logo=fastapi&logoColor=white)
+![LangGraph](https://img.shields.io/badge/LangGraph-1.2-1C3C3C)
+![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white)
 
-HeoBrain의 상위 사업 영역은 **학습·시험 준비**와 **개인·업무·콘텐츠 생산성**입니다. 편입·자격증·개별 자동화는 그 안의 세부 분야와 실험입니다. 첫4주 마케팅 목표는 **브랜드 신뢰·검색 유입·자료 사용**과 **기존 학습 상품 구매 전환**이며, 도메인 조사→전략→페르소나→콘텐츠→성과 회고 순서로 기획합니다. 상위 전략·발표 근거와 미확인 범위는 로컬 문서 지도에서 관리합니다. 이것이 기존 안내 웹·앱에 새 기능이나 측정 연결을 구현했다는 뜻은 아닙니다.
+![HeoBrain Space City 컨셉 이미지: 콘텐츠, 마케팅, 데이터, 개발 팀이 중앙 총괄실을 둘러싼 우주 도시](sites/office-world/orbit/concept.png)
 
-**현재 정본: v7.5.0 · 2026-10-28 KST · Sites 판본21.** 기존 본인 전용 HTTPS에 source `20136eba96f99e867ba9bdb795cc7e0341a510b1`를 게시했고 실제 화면의 판본·외부 영상 도구2개·51도구/46입력·독립 배치도 로드를 확인했습니다. [최신 Markdown](https://playbook.example.invalid/downloads/content-system-v7.md) · [현재 JSON](https://playbook.example.invalid/content-system.json) · [갱신 키트](https://playbook.example.invalid/downloads/content-maintenance-kit.zip). 키트 SHA256: `e276ac5178cded9f381e3eeda9b255a56002536789d9cf29a23bf0bc254695d9`.
+**English summary.** A human-in-the-loop content automation office for a one-person learning brand. AI agents research official sources, draft Korean articles through a LangGraph review loop, and produce blog posts, card news, PDFs and short videos. Four human approval gates (plan, draft, release, newsletter) sit between the agents and anything that costs money or leaves the server. FastAPI + SQLite backend, Next.js operator console, a 3D office world for live status, and CI-gated auto-deploy to AWS EC2.
 
-앞으로 콘텐츠 자동화는 [이 통합 플레이북](https://playbook.example.invalid/#content-system)을 메인 계획서로 삼아 계속 업그레이드합니다. 처음에는 [짧은 실행안](https://playbook.example.invalid/content-start.html) → [메인 실행계획 M0~M5](https://playbook.example.invalid/#cs7-master-plan) → 필요한 도구·근거 순서로 읽습니다.
+---
 
-- 편집 정본은 **연결된 Sites 소스 저장소의 `content-system/source.json`**입니다. 이 앱 저장소의 보존 `sites/.../dist/`와 v7.1 인계본은 최신 원본이 아닙니다.
-- 같은 JSON에서 웹·Markdown·다운로드·갱신 키트를 생성합니다. 새 대화나 다른 AI도 별도 메인 계획서를 만들지 않고 기존 공정·요구에 보완 내용을 합칩니다.
-- 구현 순서: **실제 지원/배치 확인 → Hermes 요청·조회·검토 연결 → 원고1편+60초 영상 → 한 채널 전달/대사 → 뉴스레터③·관련 상품 → 한 공정씩 품질 비교**.
-- 사람 승인 ⓪·①·②·③, 원고① 뒤 독립 제작, 하나의 장부/예약 소유자, 성공 자산과 불명 결과를 보존합니다. 에이전트는 사람 승인·작업 시간·예산을 늘리지 않습니다.
-- 현재 코드는 수동 출고와 YouTube private 어댑터를 구분합니다. private 전달 코드 존재가 실제 계정 성공·공개/예약 지원을 뜻하지 않습니다. Hermes/Claude/Codex 사용자 운영 환경과 콘텐츠 앱의 연결 상태도 별도로 확인합니다.
+## 왜 만들었나
 
-[영상 적용과 기존 Excalidraw 보강 위치](https://playbook.example.invalid/#cs7-video_benchmark): 자동자막 전체·공개 도구 UI를 확인해 수동 발견2도구, 독자 효용 선별, 빈 작업 확인, 사람이 승인한 수정 규칙을 추가했습니다. [SVG](https://playbook.example.invalid/downloads/video-pipeline-placement-v7.svg) · [편집 가능한 Excalidraw](https://playbook.example.invalid/downloads/video-pipeline-placement-v7.excalidraw)는 독립 부품도입니다. 원본 방·계정/API·앱/EC2 설정은 이번 작업에서 변경하지 않았습니다.
+혼자 학습 콘텐츠 브랜드를 운영하면 하루가 조사, 글쓰기, 카드뉴스, 영상, 업로드로 쪼개집니다. AI에 통째로 맡기면 빠르지만 근거 없는 숫자, 의도치 않은 유료 호출, 확인 안 된 게시가 섞입니다.
 
-정본 수정 → 근거/판본/변경 이유 기록 → 생성·검사 → 기존 HTTPS 갱신 → 게시 영수증·이 README·로컬 문서 지도 갱신 순서로 관리합니다. 사이트는 안내/계획이며 이 갱신이 앱·EC2 배포, 채널 게시·발송·쿠폰 실행 권한을 만들지 않습니다.
+그래서 기준을 이렇게 잡았습니다.
 
-[로컬 작업실](http://localhost:3110) · [GitHub 저장소](https://github.com/heotaewoong/ai_agent_office)
+- **AI는 일하고, 사람은 결정한다.** 에이전트는 승인을 만들 수 없습니다. 승인은 ⓪ 기획 선택, ① 원고, ② 출고, ③ 회차(뉴스레터, 홍보 발송) 네 곳이고 모두 사람이 누릅니다.
+- **돈은 미리 잡고, 모르면 멈춘다.** 유료 호출은 예산을 먼저 예약하고 끝나면 정산합니다. 응답이 불분명하면 자동 재시도하지 않고 사람이 확인할 때까지 막습니다.
+- **근거 없는 글은 나가지 않는다.** 원고의 숫자와 인용은 근거 문단과 대조하고, 모델 판정 전에 0원 규칙 검사로 먼저 거릅니다.
 
-개인용 콘텐츠 오피스의 소스 코드와 공개용으로 검토한 설계·벤치마킹 문서입니다. 실행과 검사는 [앱 안내](apps/content-office/README.md)를 따릅니다.
+## 주요 기능
 
-## 공개 문서
+| 영역 | 하는 일 |
+|---|---|
+| 오늘의 뉴스 | 공식 RSS와 플랫폼 소식을 모아 발행일과 선정 이유를 보여 주고, 실패한 피드는 "기사 0개"와 구분합니다 |
+| 기획 은행 | 독자 질문, 트렌드 신호(검색 자동완성, 위키백과 조회수)로 기획 후보를 만들고 사람이 ⓪으로 고릅니다 |
+| 원고 작업실 | 생성 → 비평 → 평가 → 수정(최대 2회)을 LangGraph로 돌리고, 근거 문단, 한계, 숫자 출처 표를 같이 보여 줍니다 |
+| 제작 | 승인① 원고 한 편에서 블로그(HTML, Markdown, 네이버), 카드뉴스, PDF, 60초 영상(음성, 자막, FFmpeg)을 나눠 만듭니다 |
+| 제작·출고함 | 썸네일 5안 중 최종 선택, 출력별 출고 승인②, 채널별 전달 대기(유튜브 비공개 업로드, 본인 PC 임시저장) |
+| 자료 창고 | 믿는 출처를 등록하고 웹 본문을 구조 그대로 추출해 근거로 씁니다. 개인 책 자료는 서버 밖으로 보내지 않습니다 |
+| 오피스 월드 | 팀과 진행 중인 작업을 3D 공간에서 보여 주고, 공간 안에서 총괄 비서(Hermes 기반)에게 업무를 맡깁니다 |
+| 파이프라인 | 기획부터 출고까지의 흐름, 단계별 실제 비용, 운영 상태, 기술 결정 기록을 한 화면에서 봅니다 |
 
-- [최신 통합 플레이북](https://playbook.example.invalid/#content-system) · [보존한 로컬본](sites/heobrain-office-playbook-unified-20261027/dist/index.html)
-- [오피스 월드 (3D 관제 공간)](sites/office-world/README.md) · [설계서](docs/superpowers/specs/2026-10-28-office-world-design.md) · [배경 조사와 결정](reports/3D%20오피스%20월드%20배경%20조사와%20결정.md)
-- [AI 콘텐츠 에이전트 설계](docs/superpowers/specs/2026-10-27-ai-content-agent-design.md)
-- [AI 콘텐츠 에이전트 구현 계획](docs/superpowers/plans/2026-10-27-ai-content-agent.md)
-- [콘텐츠 오피스 작업 보고 2026-10-28](reports/2026-10-28%20콘텐츠%20오피스%20작업%20보고.md) · 유료 제공자 연결·EC2 준비 상태
-- [콘텐츠 자동화 벤치마킹](reports/AI%20콘텐츠%20자동화%20에이전트%20벤치마킹.md)
-- [저장소 공개 범위와 업로드 전 확인](docs/repository-sharing.md)
+## 콘텐츠가 흐르는 길
 
-개인 지식 원본, 유료 강의·회원 자료, 계정·인증 정보, 실행 장부와 제작 검토본은 로컬에 보관하며 이 저장소에 포함하지 않습니다. 이 자료를 참조하는 문서의 링크·기능은 별도 로컬 자료가 있어야 동작할 수 있습니다.
+```mermaid
+flowchart LR
+  A[조사<br/>공식 RSS, 자료 창고, 트렌드 신호] --> G0{{⓪ 기획 선택}}
+  G0 --> B[원고<br/>LangGraph 검수 루프]
+  B --> C[0원 규칙 검사<br/>인용, 숫자, AI 말투]
+  C -->|고칠 점| B
+  C --> G1{{① 원고 승인}}
+  G1 --> D[글, 카드, PDF<br/>먼저 제작]
+  G1 -.영상은 비용 확인 후 따로.-> E[음성, 장면, 자막<br/>FFmpeg 영상]
+  D --> G2{{② 출고 승인}}
+  E --> G2
+  G2 --> F[채널 전달<br/>유튜브 비공개, 블로그 임시저장]
+  F --> G3{{③ 회차 승인}}
+  G3 --> H[뉴스레터, 홍보]
+```
 
-로컬 작업의 최종 문서 지도는 공개에서 제외한 `OFFICE_INDEX.md`에 있습니다. AI 작업자 공통 안내는 [AGENTS.md](AGENTS.md)입니다.
+## 시스템 구조
 
-## 콘텐츠 자동화 설계와 제작 작업실
+```mermaid
+flowchart TB
+  subgraph Client[운영자 브라우저]
+    UI[Next.js 운영 화면 :3110]
+    W[3D 오피스 월드<br/>Babylon.js, Three.js]
+  end
+  subgraph EC2[AWS EC2]
+    NG[nginx<br/>TLS, 기본 인증] --> UI
+    UI --> API[FastAPI :8510<br/>세션, Origin/CSRF, 승인, 예산]
+    API --> DB[(SQLite WAL<br/>작업 큐, 승인 장부, 비용 장부)]
+    WK[작업자<br/>단일 실행 잠금, 작업 시간 창] --> DB
+    WK --> LG[LangGraph<br/>체크포인트로 중단 후 재개]
+    WK --> MED[제작<br/>Pillow, FFmpeg, 음성]
+    API --> RL[Hermes 중계<br/>Unix 소켓, 고정된 범위]
+  end
+  LG --> P[(모델 제공자<br/>Gemini, OpenAI)]
+  MED --> P2[(이미지, 영상, 음성 API<br/>프로필을 고른 경우만)]
+  W -->|읽기 전용 투영 /api/space| API
+  GH[GitHub Actions verify] -->|통과한 main 커밋만| AD[자동 배포 감시<br/>격리 빌드, 상태 확인, 실패 시 되돌림]
+  AD --> EC2
+```
 
-### 이전 검증 기록 · 콘텐츠 자동화 v7.3.3
+## 기술 결정 몇 가지
 
-[처음 읽는 실행안](https://playbook.example.invalid/content-start.html) · [전체 도구·소스·자료 확보 상태](https://playbook.example.invalid/content-system.html) · [현재 정본 JSON](https://playbook.example.invalid/content-system.json) · [다른 AI용 갱신 키트](https://playbook.example.invalid/downloads/content-maintenance-kit.zip) · [키트 SHA256](https://playbook.example.invalid/downloads/content-maintenance-kit.sha256)
+| 결정 | 이유 |
+|---|---|
+| 원고 루프를 LangGraph로 돌리고 단계마다 SQLite 체크포인트를 남김 | 서버가 중간에 죽어도 끝난 모델 호출을 다시 사지 않고 남은 단계만 이어 갑니다. 응답이 불명확한 호출은 재개하지 않고 막습니다 |
+| 영상은 승인① 때 자동으로 만들지 않음 | 실제 비용 기록(11/27)에서 영상 1편은 클립 포함 약 2,700원, 카드뉴스는 약 55원이었습니다. 글과 카드를 먼저 만들고, 영상은 예상 비용을 보여 준 뒤 따로 누를 때만 만듭니다 |
+| 모델 판정 전에 0원 규칙 검사 | 인용 원문 대조, 숫자 방향 대조, AI 말투 점수, 원문 베끼기를 규칙으로 먼저 잡습니다. 고장 낸 시험 원고 30개를 모두 잡았고 정상 원고 10개에서 오탐이 없었습니다 |
+| 단가에 유효기간을 둠 | 확인한 가격이 오래되면 유료 호출을 멈추고 운영자가 다시 확인하게 합니다. 시험은 날짜와 무관하게 돌도록 분리했습니다 |
+| 개인 자료는 무료 등급 판정 모델에 보내지 않음 | 입력이 학습에 쓰일 수 있는 등급에는 책 문단 원문 대신 서지 정보만 보냅니다 |
+| 운영자 목록과 작업 도면은 저장소 밖 | 구독 블로그, 벤치마킹 대상, 작업 도면은 서버 상태 폴더에서 읽습니다. 공개 코드는 중립 기본값만 가집니다 |
 
-2026-10-28 KST 기준: 도구49개·입력46개·전달채널12개·설계요구79개를 비교한 안내·이관 정본입니다. v7.3.3은 Site18/source `0d186418f196cfb56fd7ce5d846abe21472c0de4`로 14:42 KST 게시했고, 실제 HTTPS Markdown·ZIP이 검증한 원본과 바이트까지 일치합니다. 키트 SHA256은 `4ce2df4047d6a1c47fda3944e4fd599b4348691e67b2c478e4d10b37cf2c55ad`입니다.
+더 긴 기록은 화면의 **파이프라인 → 기술 결정** 탭과 [`docs/superpowers/specs/`](docs/superpowers/specs/)에 있습니다.
 
-추가 검토 요청 창은 09:54:57~13:54:57 KST, 마감 상태 기록은 14:38:46 KST입니다. 13:55 경계 확인 이후 지연된 마감 처리·게시를 추가 조사나 연속 독해·모델 실험 시간으로 세지 않습니다. 이전 04~08시 기록은 별도로 보존합니다.
+## 기술 스택
 
-- 현재 구현: 같은 JSON에서 짧은·전체 안내와 이관 자료를 생성합니다. 기존 앱의 Gemini·Pillow·FFmpeg 기준선은 유지합니다.
-- 이번 검증 완료: v7.3.2의 핵심 회귀35개와 영향2개 보완 검증, v7.3.3 마감 관련 회귀4개, 생성물13개·구조 검사·정확 재포장·HTTPS 문서/ZIP 일치입니다. 보조292검사는 변경 없는 Site16 작업실의 기록이며 앱 전체 실행시험이 아닙니다.
-- 계획/제안: Claude·이미지/음성·모션/실사 후보 비교, 계정별 업로드, Resend 우선 뉴스레터 회차와 상품/쿠폰 연결입니다. 스티비·Buttondown은 요구에 따른 대안이며 실제 발송 어댑터는 미연결입니다.
-- 미구현/미검증: 새 모델 생성 품질·실청구·새 계정 권한·운영 콘텐츠 게시·발송·쿠폰/주문·매출 효과입니다. 이 연구의 새 유료 생성·계정 연결·운영 게시/발송·쿠폰 쓰기는0건이며 Upside는 식별 보류입니다.
+| 구분 | 사용 |
+|---|---|
+| 백엔드 | Python 3.14, FastAPI, SQLite(WAL), LangGraph 1.2(StateGraph, SqliteSaver), Pillow, FFmpeg, trafilatura |
+| 화면 | Next.js 16, React 19, TypeScript 5.9, Playwright, axe-core 접근성 검사 |
+| 3D | Babylon.js 7.54, Three.js 0.180 (빌드 도구 없는 정적 페이지) |
+| AI | Gemini, OpenAI(글, 이미지, 음성), 선택형 영상 생성 API, Hermes 에이전트(총괄 비서) |
+| 운영 | AWS EC2, nginx, systemd, GitHub Actions, CI를 통과한 커밋만 배포하는 자동 배포 감시기 |
 
-강의 플랫폼 자료는 전부 확보 상태가 아닙니다. 현재 파일 대조와 과거 읽기 원장은 대상·시점이 달라 합산하지 않습니다. 회원 원문·개인 경로·계정·운영 DB·키는 이 저장소와 갱신 키트에 넣지 않으며 HTTPS의 기존 본인 전용 접근을 유지합니다.
+## 폴더 구조
 
-다른 AI는 키트의 `KIT-README.md` → `README.md` → `dist/downloads/content-start.md` → `content-system/source.json` 순서로 읽고 원본 수정·생성·검사·동일 HTTPS 갱신 절차를 따릅니다. 사람 승인 ⓪기획·①원고·②출고·③회차와 실제 실행 권한은 문서나 ZIP으로 이전되지 않습니다. 이 갱신은 README 한 파일의 인계이며 앱·EC2 checkout을 동기화하거나 배포한 것이 아닙니다.
+```text
+apps/content-office/
+  backend/office/      FastAPI 앱, 작업자, 원고 그래프, 제작, 채널 전달 (모듈 약 140개)
+  backend/tests/       pytest
+  frontend/app/        Next.js 운영 화면
+  frontend/tests/      단위 시험과 Playwright 브라우저 계약 시험
+  scripts/             로컬 실행, EC2 배포, 자동 배포 감시, 본인 PC 임시저장 실행기
+sites/office-world/    3D 오피스 월드(정적), orbit/ 이 현재 화면
+docs/superpowers/      설계서(specs)와 구현 계획(plans)
+scripts/               공개 저장소 검사(public_guard.py)와 Git 훅 설치
+```
 
-### 보존한 이전 인계 스냅샷
+## 로컬에서 돌려 보기
 
-[통합 HTTPS 설계](https://playbook.example.invalid/#content-system) · [자료·원가·실습](https://playbook.example.invalid/content-studio/) · [인계 README](sites/heobrain-office-playbook-unified-20261027/handoffs/content-studio-v7.1-20261028/README.md) · [정본·업데이트](sites/heobrain-office-playbook-unified-20261027/handoffs/content-studio-v7.1-20261028/SOURCE.md) · [편집 소스](sites/heobrain-office-playbook-unified-20261027/handoffs/content-studio-v7.1-20261028/editable-source/README.md) · [정오표](sites/heobrain-office-playbook-unified-20261027/handoffs/content-studio-v7.1-20261028/ERRATA.md)
+필요한 것: Python 3.12 이상(CI는 3.14), Node 22 이상, FFmpeg, 한국어 TTF 폰트.
 
-상위 v7.2의49도구·38입력과 보조 작업실의35세부도구·21선별출처는 서로 다른 범위입니다. PDF56개·3205쪽 파일감사와10종96쪽 선택읽기, 원가 가정 계산·후반작업·이관 소스를 보강했습니다. 실제 모델 생성·유료 호출·개별 게시·회차③ 발송·상품/쿠폰/주문 쓰기는 실행하지 않았습니다. 기존 본인 전용 HTTPS 접근을 유지합니다.
+```bash
+# 백엔드 시험
+cd apps/content-office
+python3 -m venv backend/.venv
+backend/.venv/bin/python -m pip install -r backend/requirements-lock.txt
+cd backend && .venv/bin/python -m pytest -q
+
+# 화면 시험과 빌드
+cd ../frontend
+npm ci
+npm run typecheck && npm test
+npm run build
+
+# 3D 오피스 월드(정적 페이지)
+cd ../../../sites/office-world
+python3 -m http.server 8080   # http://127.0.0.1:8080/orbit/
+```
+
+API 키가 없어도 시험은 모두 돕니다. 실제 실행(`apps/content-office/scripts/start-local.sh`)과 환경 변수는 [앱 안내](apps/content-office/README.md)에 있습니다.
+
+## 품질 관리
+
+- **시험**: 백엔드 pytest 약 2,450개, 화면 단위 시험 약 400개, Playwright 브라우저 계약 시험 14개 파일, 3D 오피스 시험 약 200개. 모두 실제 API 키와 외부 호출 없이 돕니다.
+- **CI**: 푸시마다 `verify`가 공개 저장소 검사, 백엔드, 배포 스크립트, 화면 타입 검사, 단위 시험, 3D 시험, 빌드, 브라우저 시험을 돌립니다.
+- **배포**: 서버의 감시기가 10분마다 `verify`를 통과한 main 커밋만 격리된 작업 트리에서 빌드하고, 상태 확인에 실패하면 이전 판으로 되돌립니다.
+- **공개 범위**: 비공개 자료, 비밀값, 서버 주소가 커밋되지 않도록 로컬 훅과 CI가 함께 막습니다. 규칙은 [저장소 공개 범위](docs/repository-sharing.md)에 있습니다.
+
+## 저장소에 없는 것
+
+이 저장소는 코드와 직접 쓴 설계 문서만 공개합니다. 운영 DB, 원고, 제작물, 키, 개인 자료, 조사 노트, 운영자 전용 목록과 작업 도면은 서버와 작업 PC에만 있습니다. 그래서 일부 화면은 로컬에서 빈 상태나 안내 화면으로 보입니다.
+
+## 만든 사람
+
+허태웅, [HeoBrain](https://heobrain.kr) 운영  
+[포트폴리오](https://portfolio-kappa-two-cwjjr0t5rs.vercel.app/) | [LinkedIn](https://www.linkedin.com/in/taewoong-heo-323b34366)
+
+AI 작업자(Claude Code, Codex, Hermes)와 함께 개발하며, 작업 규칙은 [AGENTS.md](AGENTS.md)에 있습니다.
