@@ -461,6 +461,9 @@ def cache_probe(folder, engine, mode):
     from office.store import Store
     os.environ["OPENAI_API_KEY"] = "synthetic-only-never-sent"
     store = Store(folder / "provider-cache")
+    # A child process does not see conftest's price window; keep the checked price valid here too.
+    from datetime import datetime as _dt, timedelta as _td, timezone as _tz
+    store.set_setting("price_valid_until", (_dt.now(_tz.utc) + _td(days=365)).isoformat())
     active = {}
     class Response:
         status_code = 200
