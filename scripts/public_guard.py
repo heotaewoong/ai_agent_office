@@ -23,11 +23,13 @@
 from __future__ import annotations
 
 import argparse
+import html
 import math
 import os
 import re
 import subprocess
 import sys
+import urllib.parse
 from collections import Counter
 from pathlib import Path
 
@@ -50,9 +52,10 @@ SECRET_PATTERNS = (
     ("Google API 키", re.compile(r"\bAIza[0-9A-Za-z_-]{35}\b")),
     ("개인 키", re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----")),
 )
+UNICODE_ESCAPE = re.compile(r"\\u([0-9a-fA-F]{4})")
 HOST_PATTERNS = (
     ("IP가 드러나는 서버 주소", re.compile(r"\b\d{1,3}-\d{1,3}-\d{1,3}-\d{1,3}\.(?:sslip|nip)\.io\b", re.I)),
-    ("본인만 여는 사이트 주소", re.compile(r"\b[a-z0-9-]+\.[a-z0-9-]+\.chatgpt\.site\b", re.I)),
+    ("본인만 여는 사이트 주소", re.compile(r"\b(?:[a-z0-9-]+\.)+chatgpt\.site\b", re.I)),
 )
 
 
@@ -108,6 +111,18 @@ def check_path(path: str, report: Report):
             report.add(path, rule)
 
 
+def spellings(line: str) -> list[str]:
+    """같은 낱말을 다르게 적은 모양도 본다: 정규식의 \\., JSON의 \\uXXXX, 주소의 %XX, HTML의 &#...;"""
+    forms = [line, line.replace("\\", "")]
+    if "\\u" in line:
+        forms.append(UNICODE_ESCAPE.sub(lambda match: chr(int(match.group(1), 16)), line))
+    if "%" in line:
+        forms.append(urllib.parse.unquote_plus(line))
+    if "&" in line:
+        forms.append(html.unescape(line))
+    return forms
+
+
 def check_text(where: str, text: str, denylist: list[re.Pattern], report: Report):
     for number, line in enumerate(text.splitlines(), 1):
         if ALLOW_PRAGMA in line:
@@ -119,8 +134,9 @@ def check_text(where: str, text: str, denylist: list[re.Pattern], report: Report
         for rule, pattern in HOST_PATTERNS:
             if pattern.search(line):
                 report.add(spot, rule)
+        forms = spellings(line) if denylist else []
         for index, pattern in enumerate(denylist, 1):
-            if pattern.search(line):
+            if any(pattern.search(form) for form in forms):
                 report.add(spot, f"비공개 금지어 #{index}")
 
 

@@ -55,6 +55,19 @@ class GuardTest(unittest.TestCase):
         self.assertIn("docs/plan.md:1", result.stderr)
         self.assertNotIn(TERM, (result.stdout + result.stderr).lower())
 
+    def test_escaped_spellings_of_a_private_term_are_blocked(self):
+        escaped = TERM[:5] + "\\" + TERM[5:]  # 정규식처럼 역슬래시가 낀 모양
+        unicode = "".join(f"\\u{ord(ch):04x}" for ch in TERM)  # JSON이 ASCII로 바꾼 모양
+        percent = "".join(f"%{ord(ch):02X}" for ch in TERM)  # 주소에 들어간 모양
+        self.stage("tests/a.spec.ts", "name: /" + escaped + "/\n")
+        self.stage("data/b.json", '{"name": "' + unicode + '"}\n')
+        self.stage("docs/c.md", "https://example.com/?q=" + percent + "\n")
+        result = self.guard("--staged")
+        self.assertEqual(result.returncode, 1)
+        for spot in ("tests/a.spec.ts:1", "data/b.json:1", "docs/c.md:1"):
+            self.assertIn(spot, result.stderr)
+        self.assertNotIn(TERM, (result.stdout + result.stderr).lower())
+
     def test_private_file_names_and_folders_are_blocked(self):
         self.stage("output/2026_note_PRIVATE.md", "x\n")
         self.stage("research_notes/a.md", "x\n")
@@ -76,7 +89,11 @@ class GuardTest(unittest.TestCase):
 
     def test_server_address_hosts_are_blocked(self):
         self.stage("d.md", "https://10-1-2-3." + "sslip.io/api\n")  # 이 파일 자체가 걸리지 않게 나눠 쓴다
-        self.assertEqual(self.guard("--staged").returncode, 1)
+        self.stage("e.md", "https://my-notes." + "chatgpt.site/\n")
+        result = self.guard("--staged")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("d.md:1", result.stderr)
+        self.assertIn("e.md:1", result.stderr)
 
     def test_commit_message_and_push_range_are_checked(self):
         message = self.root / "msg.txt"
