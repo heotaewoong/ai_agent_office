@@ -67,7 +67,7 @@ export function testSummary(build: ArchitectureOverview["build"]): { text: strin
 }
 
 export const ADOPTION_STATES: readonly AdoptionState[] = ["built", "adapted", "exists", "next", "skip"];
-export const ADOPTION_LABELS: Record<AdoptionState, string> = { built: "새로 만듦", adapted: "바꿔서 만듦", exists: "이미 있음", next: "다음 차례", skip: "안 가져옴" };
+export const ADOPTION_LABELS: Record<AdoptionState, string> = { built: "새로 만듦", adapted: "바꿔서 만듦", exists: "이미 있음", next: "다음 차례", skip: "하지 않기로 함" };
 
 /** 상태별 개수(0개인 상태도 칩에 보이도록 모두 채운다). */
 export function adoptionCounts(rows: Adoption[]): Record<AdoptionState, number> {
